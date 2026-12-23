@@ -41,8 +41,10 @@ flowchart TB
 | 이름 | 항목 |
 | --- | --- |
 | Cue | `t`(초), `text` |
-| Segment | `id`, `start`, `text`, `lines` |
-| Decision | `segment_id`, `route`, `confidence`, `joke`, `reason`, `router`, `config_version` |
+| Course | `id`, `title` (여러 강의의 묶음. MVP는 하나로 고정) |
+| Lecture | `id`, `course_id`, `order`, `title`, `video_id` |
+| Segment | `id`, `lecture_id`, `start`, `text`, `lines` |
+| Decision | `segment_id`, `route`, `confidence`, `joke`, `unclear`, `refused`, `reason`, `router`, `config_version` |
 | Result | `segment_id`, `action`(HANDLE·REVIEW·OUT_OF_SCOPE), `output`, `evidence`(시각), `status` |
 
 MVP는 `result/` 아래 파일로 충분하다. 폴더와 형식은 [D-0015](decisions/0015-run-logs.md). 여러 강의를 모아 찾아야 하면 SQLite를 쓴다.
@@ -65,8 +67,8 @@ tools = ["resolve_date"] # 코드에 등록된 이름만
 | --- | --- | --- |
 | 언어 | Python 3.12, uv | PC에 설치돼 있다 |
 | 흐름 | LangGraph | PoC-05 |
-| 서버 | FastAPI (확인 대기) | [D-0010](decisions/0010-screen-stack.md) |
-| 화면 | HTML·CSS·JS, YouTube IFrame Player API | PoC-03 |
+| 서버 | FastAPI | [D-0010](decisions/0010-screen-stack.md) |
+| 화면 | React + TypeScript, YouTube IFrame Player API | [D-0010](decisions/0010-screen-stack.md), PoC-03 |
 | 모델 | Claude CLI Sonnet, 환경변수로 교체 | [D-0008](decisions/0008-local-model.md) |
 | 라우터 | 규칙 / Claude CLI / Decisions API | [D-0009](decisions/0009-router-candidates.md) |
 
@@ -76,7 +78,7 @@ tools = ["resolve_date"] # 코드에 등록된 이름만
 ```text
 config/routes.toml      범주 설정
 src/cue_route/          읽기, 라우터, 넘기기, 처리기, 서버
-web/                    화면
+web/                    화면 (React)
 data/                   직접 만든 데모 대본과 평가셋
 scripts/evaluate.py     채점
 scripts/report.py       기록을 HTML로

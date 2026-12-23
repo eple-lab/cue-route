@@ -8,7 +8,10 @@
 | `poc/poc04_transcript_merge.py` | 대본 읽기와 합치기 | PoC | `uv run --no-project python -I poc/poc04_transcript_merge.py` |
 | `poc/poc05_dynamic_graph.py` | 설정으로 그래프 만들기 | PoC | `uv run --no-project --with langgraph==1.3.5 python -I poc/poc05_dynamic_graph.py` |
 | `poc/poc05_routes.toml` | PoC-05 설정 예시 | PoC | |
+| `poc/poc06_decisions_router.py` | Decisions 분류, HTML 결과 | PoC | `uv run --no-project --env-file .env --with openai==3.74.1 python poc/poc06_decisions_router.py detail` |
+| `poc/poc07_segment_compare.py` | 자르는 방법 비교, HTML 결과 | PoC | `uv run --no-project --env-file .env --with openai==3.74.1 python poc/poc07_segment_compare.py` |
+| `scripts/split_evalset.py` | 평가셋 검사와 나누기 | 사용 중 | `uv run --no-project python -I scripts/split_evalset.py <원본.jsonl> <저장할 폴더>` |
 
-PoC 결과는 [docs/poc](poc/README.md)에 있다. PoC-01과 02는 Claude 사용량을 쓴다. 03은 유튜브에 접속한다. 04와 05는 밖으로 보내는 것이 없다.
+PoC 결과는 [docs/poc](poc/README.md)에 있다. PoC-01과 02는 Claude 사용량을 쓴다. 06과 07은 OpenAI 키를 쓰고 결과를 `result/poc/`에 남긴다. 03은 유튜브에 접속한다. 04와 05는 밖으로 보내는 것이 없다.
 
 로컬 서버: `uv run --no-project python -I -m http.server 8765 --bind 127.0.0.1`

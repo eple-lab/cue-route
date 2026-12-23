@@ -9,6 +9,7 @@
 | [03](03-player-sync.md) | 유튜브와 대본을 맞출 수 있나 | 된다 | `poc/poc03_player_sync.html` |
 | [04](04-transcript-merge.md) | 끊긴 대본을 합칠 수 있나 | 된다. 11개 확인 통과 | `poc/poc04_transcript_merge.py` |
 | [05](05-dynamic-graph.md) | 설정만으로 범주를 늘릴 수 있나 | 된다. 10개 확인 통과 | `poc/poc05_dynamic_graph.py` |
-| 06 | Decisions API가 한국어 조각을 잘 나누나 | **아직**. `.env`에 `OPENAI_API_KEY`를 넣은 뒤 | |
+| [06](06-decisions-router.md) | Decisions API가 한국어 조각을 잘 나누나 | 빠르다. 질의응답은 기준을 자세히 적어야 한다 | `poc/poc06_decisions_router.py` |
+| [07](07-segment-compare.md) | 자르는 방법이 얼마나 중요한가 | 맞은 줄 30 → 39 (44줄) | `poc/poc07_segment_compare.py` |
 
 PoC 문장은 모두 지어낸 것이고, 평가셋에 넣지 않는다. `poc/results/`에는 범주, 확신도, 시간만 두고 모델이 쓴 이유 글은 뺐다.

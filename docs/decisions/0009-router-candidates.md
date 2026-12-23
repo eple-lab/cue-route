@@ -1,6 +1,6 @@
 # D-0009 라우터 후보와 고르는 방법
 
-- 날짜: 2026-12-23 / 상태: **확인 대기**
+- 날짜: 2026-12-23 / 상태: 후보와 방법 확정. 최종 선택은 평가 뒤
 
 ## 배경
 > eple: "라우터 돌리기 (Jev와 Decisions API 혹은 제삼)"
@@ -14,12 +14,12 @@
 | TypeSafe Jev | 확률과 함께 옴 | TypeSafe 키 새로 발급 | $0.042, 출력 무료 (2026-12-31까지 절반) | MVP 뒤. Decisions와 쓰는 방법이 비슷해 나중에 끼우기 쉽다 |
 | 임베딩 + 가까운 예시 | 거리로 계산 | OpenAI 키 | $0.02 (`text-embedding-3-small`) | MVP 뒤. 정답 문장이 쌓여야 효과가 있다 |
 
-## 결정 (제안)
+## 결정
 1. **규칙, Claude CLI, Decisions 세 개를 같은 조정용 평가셋으로 비교한다.**
 2. 고르는 순서: macro F1 → 애매한 조각을 검토 대기로 보낸 비율 → 시간.
 3. 점수 차이가 한두 건이면 확신도가 애매함을 잘 드러내는 쪽을 고른다.
 4. holdout은 고른 뒤에 한 번만 연다.
-5. 비교 전까지 기본값은 `claude_cli`다.
+5. 비교 전까지 기본값은 `decisions`다. 빠르고([PoC-06](../poc/06-decisions-router.md)) 농담과 뜻 모름을 확률로 함께 받을 수 있다.
 
 ## 근거
 이전 고객 응대 라우터에서 같은 방식으로 비교한 결과(문의 77건, holdout):
@@ -33,6 +33,10 @@
 
 출처(2026-12-23 확인): https://developers.openai.com/api/docs/guides/decisions , https://developers.openai.com/api/docs/pricing , https://typesafe.ai/pricing , https://docs.typesafe.ai/models
 
+## PoC-06 뒤에 알게 된 것
+- 지시문에 질의응답을 가르는 법을 적자 21/27에서 27/27이 됐다. 같은 조각으로 다시 잰 값이라 실력으로 보지 않는다.
+- 넘겨야 할 조각 가운데 확신도만으로 걸린 것은 없었다. 농담, 뜻 모름, 거절을 함께 봐야 한다.
+
 ## 확인할 것
-- 키는 `OPENAI_API_KEY`를 쓴다(eple 확정, 2026-12-23). 이 저장소에 `.env`가 없어 아직 불러 보지 못했다. 넣은 뒤 PoC-06을 돌린다.
+- 키는 `OPENAI_API_KEY`를 쓴다(eple 확정, 2026-12-23). 호출 확인함.
 - 공식 문서에 Decisions의 한국어 지원과 확신도 계산식은 적혀 있지 않다. 평가셋으로 직접 확인한다.

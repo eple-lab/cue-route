@@ -13,6 +13,7 @@
 | 7 | [개발 계획](06-plan.md) | 오늘 MVP와 이후 |
 | 8 | [목표 체크리스트](07-goal-checklist.md) | 다 됐다고 말할 수 있는 조건 |
 | 9 | [열린 질문](08-open-questions.md) | 아직 정하지 않은 것 |
+| 10 | [모델과 실행 옵션](09-models.md) | 제공자별 모델 이름, 라우팅만 확인하기 |
 | | [결정 기록](decisions/README.md) | 왜 그렇게 정했나 |
 | | [PoC](poc/README.md) | 정말 되는지 확인한 기록 |
 | | [프로그램 목록](programs.md) | 실행 방법 |

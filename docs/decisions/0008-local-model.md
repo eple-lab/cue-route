@@ -1,5 +1,7 @@
 # D-0008 로컬 모델은 Claude CLI의 Sonnet
 
+> 보완 (2026-12-23): 기본 모델 이름을 줄임말 `sonnet`에서 `claude-sonnet-5-6`으로 바꾼다. 이 PC의 CLI에서 `sonnet`은 `claude-sonnet-5-5`였다. 아래 PoC 숫자도 줄임말로 부른 결과다. 제공자별 이름은 [모델과 실행 옵션](../09-models.md).
+
 - 날짜: 2026-12-23 / 상태: 확정 (eple)
 
 ## 배경
