@@ -29,3 +29,11 @@ def test_rule_route_only_needs_no_model(monkeypatch):
         monkeypatch.delenv(name, raising=False)
     engine = cli.build_engine(router="rule", provider="openai", model=None, route_only=True)
     assert engine.llm is None and engine.recheck is None
+
+
+def test_graph_shows_every_route(monkeypatch, capsys):
+    monkeypatch.setattr(sys, "argv", ["cue-route", "graph"])
+    assert cli.main() == 0
+    out = capsys.readouterr().out
+    for name in ("check_handoff", "read_again", "TASK", "QNA", "CONCEPT", "REVIEW", "OUT_OF_SCOPE"):
+        assert name in out

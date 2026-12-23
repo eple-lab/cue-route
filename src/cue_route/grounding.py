@@ -26,6 +26,11 @@ _PART = re.compile(r"(\d+(?:,\d{3})*(?:\.\d+)?)([십백천만억]*)")
 _SINO = "영공일이삼사오육칠팔구십백천만억"
 _DECIMAL = re.compile(
     rf"(?<![가-힣])([{_SINO}]+)\s*점\s*([영공일이삼사오육칠팔구]+)(?=$|[^가-힣]|{_UNIT}|[이가을를은는의로])")
+_DECIMAL_SAID = re.compile(  # 원문의 "영 점 오면", "영 점 오보다"처럼 말이 붙은 소수
+    rf"(?<![가-힣])([영공일이삼사오육칠팔구십]+)\s*점\s*([영공일이삼사오육칠팔구]+)(?=면|보다|라|에|만|까지|부터|정도|하고)")
+_NEAR = re.compile(  # "일에 가까울수록", "백에 하나". 원문에서만 읽는다
+    r"(?<![가-힣])([영공일](?=에\s*(?:가까|수렴))|[십백천만]+(?=에\s*(?:하나|둘|셋|한|두|세)))")
+_LIST_NUMBER = re.compile(r"(?m)^\s*\d{1,2}[.)]\s+")  # 결과의 목록 번호
 _WORD = re.compile(rf"(?<![가-힣])([{_SINO}]+|유|시)(\s*)(?={_UNIT})({_UNIT})")
 _NOT_NUMBERS = {"만일", "일일", "이일", "오일", "이월", "만점", "백분", "천장"}  # 붙여 쓰면 보통 낱말이다
 _SPLIT_SINO = re.compile(  # "삼만 오천"의 띄어쓰기
@@ -66,6 +71,9 @@ def _numbers(text: str, lenient: bool) -> list[tuple[float, str]]:
 
     rest = _DIGITS.sub(" / ", text)  # "5천 원"의 "천"을 따로 세지 않는다
     rest = _DECIMAL.sub(decimal, _SPLIT_SINO.sub(r"\1", rest))
+    if lenient:
+        rest = _DECIMAL_SAID.sub(decimal, rest)
+        found += [(float(sino_to_int(m[1]) or 0), m[1]) for m in _NEAR.finditer(rest)]
     for m in _WORD.finditer(rest):
         word, space, unit = m[1], m[2], m[3]
         value = {"유": 6, "시": 10}.get(word) if word in ("유", "시") else sino_to_int(word)
@@ -100,7 +108,7 @@ def _numbers(text: str, lenient: bool) -> list[tuple[float, str]]:
 def find_ungrounded_numbers(output_text: str, source_text: str) -> list[str]:
     """output_text의 숫자 가운데 source_text에 없는 것. 같은 값은 한 번만."""
     source = {value for value, _ in _numbers(source_text or "", lenient=True)}
-    output = output_text or ""
+    output = _LIST_NUMBER.sub("", output_text or "")
     # "제곱"이라고 말한 것을 식으로 적은 "^2"는 새 숫자가 아니다.
     for spoken, power in (("세제곱", r"\^\s*3"), ("제곱", r"\^\s*2")):
         if spoken in (source_text or ""):

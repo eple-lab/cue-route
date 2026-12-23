@@ -65,3 +65,22 @@ def test_grounded_compound(output, source):
 ])
 def test_compound_still_caught(output, source, missing):
     assert find(output, source) == missing
+
+
+@pytest.mark.parametrize(("output", "source"), [
+    ("1. 데이터를 나눕니다\n2. 돌아가며 검증합니다\n3. 평균을 냅니다", "데이터를 나눠 돌아가며 검증하고 평균을 내요"),
+    ("0.5면 동전 던지기 수준", "그게 영 점 오면 동전 던지기예요"),
+    ("0.05보다 작으면 기각", "영 점 영오보다 작으면 기각해요"),
+    ("1에 가까울수록 좋다", "일에 가까울수록 좋아요"),
+    ("0에 가까우면 나쁘다", "영에 가까우면 나빠요"),
+    ("100개 중 하나", "그런 건 백에 하나예요"),
+])
+def test_ways_of_saying_numbers_are_not_false_alarms(output, source):
+    assert find(output, source) == []
+
+
+@pytest.mark.parametrize(("output", "source"), [
+    ("1. 90점을 넘겨야 합니다", "점수를 넘겨야 해요"), ("0.7이면 좋다", "영 점 오면 보통이에요"),
+    ("1에 가까울수록 좋다", "그 일에 집중하세요"), ("3개로 나눈다", "여러 개로 나눠요")])
+def test_made_up_numbers_are_still_found(output, source):
+    assert find(output, source)

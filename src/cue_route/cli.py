@@ -22,6 +22,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 from cue_route.config import ConfigError, load_config
+from cue_route.graph import build_gate_graph, build_handle_graph
 from cue_route.handlers import HANDLERS
 from cue_route.llm import make_llm
 from cue_route.ports import LLMAuthError, LLMClient
@@ -50,6 +51,14 @@ def build_engine(*, router: str, provider: str, model: str | None, route_only: b
         recheck=make_rechecker(llm, config=config, manual=manual) if llm else None)
 
 
+def draw_graphs() -> str:
+    """설정에서 실제로 만들어진 두 그래프. 범주를 더하면 그림도 바뀐다."""
+    config = load_config(ROOT / "config/routes.toml", HANDLERS, TOOLS)
+    never = lambda *_: None  # noqa: E731  그림만 그리므로 불리지 않는다
+    parts = (("넘길지 정하기", build_gate_graph(config, never)), ("범주별로 정리하기", build_handle_graph(config, HANDLERS, never)))
+    return "\n".join(f"%% {name}\n{g.get_graph().draw_mermaid(with_styles=False)}" for name, g in parts)
+
+
 def port_in_use(port: int) -> bool:
     with socket.socket() as s:
         s.settimeout(1)
@@ -62,11 +71,16 @@ def main() -> int:
     # LangGraph가 대본을 추적 서비스로 보내지 않게 한다. PC에 켜져 있어도 끈다
     os.environ.update(LANGSMITH_TRACING="false", LANGCHAIN_TRACING_V2="false")
     parser = argparse.ArgumentParser(prog="cue-route")
-    serve = parser.add_subparsers(dest="command", required=True).add_parser("serve", help="화면과 서버를 켠다")
+    commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("graph", help="지금 설정으로 만들어지는 그래프를 Mermaid로 보여 준다")
+    serve = commands.add_parser("serve", help="화면과 서버를 켠다")
     serve.add_argument("--route-only", action="store_true", help="라우팅만 확인한다. 정리하는 LLM을 부르지 않는다")
     serve.add_argument("--router", choices=ROUTERS, default=os.environ.get("ROUTER") or "decisions")
     serve.add_argument("--port", type=int, default=8000)
     args = parser.parse_args()
+    if args.command == "graph":
+        print(draw_graphs())
+        return 0
     if args.router not in ROUTERS:  # 기본값(.env)은 argparse가 검사하지 않는다
         parser.error(f"ROUTER는 {', '.join(ROUTERS)} 중 하나여야 해요")
     if port_in_use(args.port):

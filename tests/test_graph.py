@@ -236,7 +236,7 @@ def test_new_route_in_config_becomes_a_node():
     group = Group(id="g009", route="CODE", segments=[seg(1)])
     result = handle_group(group, config=more, handlers={"note": note}, make_context=make_context)
     assert (result.status, result.route, result.picked_by_human) == ("done", "CODE", True)
-    assert set(build_gate_graph(CONFIG, None).get_graph().nodes) >= {"gate", "recheck"}
+    assert set(build_gate_graph(CONFIG, None).get_graph().nodes) >= {"check_handoff", "read_again"}
 
 
 def test_human_picks_out_of_scope_or_unknown():

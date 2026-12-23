@@ -39,6 +39,7 @@ from cue_route.models import (
 from cue_route.ports import Emit, Handler, HandlerContext, LLMAuthError, Rechecker, Router
 
 MAX_GROUP_CHARS = 1500
+MAX_STEPS = 6  # 그래프가 도는 최대 걸음. 지금 가장 긴 길은 2걸음이라 넘으면 고친 코드가 잘못된 것이다
 AROUND = 2  # 다시 읽을 때 함께 주는 앞뒤 조각 수
 RECHECKABLE = {"refused", "low_confidence", "unclear", "joke_task"}
 REASON_LABEL = {"refused": "거절", "low_confidence": "확신도 낮음", "unclear": "뜻 모름", "joke_task": "농담 속 할 일"}
@@ -87,7 +88,7 @@ def _outcome(decision: Decision, reason: HandoffReason | None, rechecked: bool) 
 
 
 def build_gate_graph(config: AppConfig, recheck: Rechecker | None, route_only: bool = False):
-    """분류 그래프: gate → (필요하면) recheck → 끝."""
+    """분류 그래프: check_handoff(넘길지 판단) → 필요하면 read_again(한 번 더 읽기) → 끝."""
     can_recheck = recheck is not None and not route_only
 
     def gate(state: GateState) -> GateState:
@@ -116,15 +117,15 @@ def build_gate_graph(config: AppConfig, recheck: Rechecker | None, route_only: b
         return {"decision": final, "outcome": _outcome(final, still, True)}
 
     def next_step(state: GateState) -> str:
-        return "recheck" if can_recheck and state["reason"] in RECHECKABLE else END
+        return "read_again" if can_recheck and state["reason"] in RECHECKABLE else END
 
     graph = StateGraph(GateState)
-    graph.add_node("gate", gate)
-    graph.add_node("recheck", again)
-    graph.add_edge(START, "gate")
-    graph.add_conditional_edges("gate", next_step, ["recheck", END])
-    graph.add_edge("recheck", END)
-    return graph.compile()
+    graph.add_node("check_handoff", gate)
+    graph.add_node("read_again", again)
+    graph.add_edge(START, "check_handoff")
+    graph.add_conditional_edges("check_handoff", next_step, ["read_again", END])
+    graph.add_edge("read_again", END)
+    return graph.compile().with_config(recursion_limit=MAX_STEPS)
 
 
 def _join(first: Decision, reason: HandoffReason, second: str) -> str:
@@ -170,7 +171,7 @@ def build_handle_graph(config: AppConfig, handlers: Mapping[str, Handler], make_
         START, lambda state: state["group"].route if state["group"].route in targets else REVIEW, targets)
     for target in targets:
         graph.add_edge(target, END)
-    return graph.compile()
+    return graph.compile().with_config(recursion_limit=MAX_STEPS)
 
 
 def handle_group(group: Group, *, config: AppConfig, handlers: Mapping[str, Handler],

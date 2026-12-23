@@ -215,3 +215,26 @@ def test_context_around_due_text(source, due, expected):
     llm = FakeLLM(tasks(("내기", due)))
     item = run("checklist", llm, source, uploaded_on=date(2026, 12, 23)).output.items[0]
     assert item.due_date == expected
+
+
+def test_only_the_chosen_route_reaches_the_model():
+    """고른 범주의 지시문, 도구 설명, 답 모양만 모델에 들어간다."""
+    from cue_route.handlers import checklist, concept_note, qa_pairs
+
+    systems = {"checklist": checklist.SYSTEM, "qa_pairs": qa_pairs.SYSTEM, "concept_note": concept_note.SYSTEM}
+    tools = {"checklist": ("resolve_date",), "qa_pairs": ("get_context",), "concept_note": ("get_context", "search_transcript")}
+    for name, handler in HANDLERS.items():
+        llm = FakeLLM(LLMError("멈춤"))
+        with pytest.raises(LLMError):
+            handler(Group(id="g001", route="X", segments=[SEGMENT_FOR_ISOLATION]), HandlerContext(
+                llm=llm, segments=[SEGMENT_FOR_ISOLATION], uploaded_on=None, today=date(2026, 12, 23), tools=tools[name]))
+        system, user, _ = llm.asked[0]
+        assert systems[name].strip()[:40] in system
+        for other, text in systems.items():
+            if other != name:
+                assert text.strip()[:40] not in system + user
+        for tool in ("resolve_date", "get_context", "search_transcript"):
+            assert (tool in system) is (tool in tools[name])
+
+
+SEGMENT_FOR_ISOLATION = Segment(id="s001", start=0, text="평균은 모두 더해 나눈 값이에요.", lines=1)
