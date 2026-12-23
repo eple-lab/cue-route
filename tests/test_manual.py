@@ -14,8 +14,8 @@ CONFIG = AppConfig(**tomllib.loads((ROOT / "config/routes.toml").read_text(encod
 
 def test_load_real_manual():
     manual = load_manual(MANUAL)
-    assert manual.version == "1"
-    assert {"1.1", "1.6", "2.2", "3.6", "4.4", "5.3"} <= set(manual.rules)
+    assert int(manual.version) >= 2  # 판은 규칙을 고칠 때마다 오른다
+    assert {"1.1", "1.6", "2.2", "2.7", "3.6", "4.4", "5.3"} <= set(manual.rules)
     assert "우선순위" in manual.rules["1.6"]
     assert "D-0019" not in manual.rules["2.2"] and "](" not in manual.rules["2.2"]
 
