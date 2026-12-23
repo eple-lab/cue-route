@@ -94,6 +94,7 @@ class Decision(Model):
     rule: str | None = None  # 매뉴얼 규칙 번호. 예: "3.1"
     router: str
     model: str | None = None  # 실제로 답한 모델 이름
+    flagged: bool = False  # AI에게 시키는 말로 보이는 글이 있음(매뉴얼 4.4). 파이프라인이 채운다
     error: str | None = None  # 오류 종류만. 내용, 경로, 키는 넣지 않는다
 
 

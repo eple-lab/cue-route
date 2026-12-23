@@ -3,7 +3,7 @@
  *
  * 하는 일
  * 1. 받은 사건을 차례로 반영한다. 같은 group_id의 result는 나중 것이 이긴다. 모르는 사건은 버린다.
- * 2. 사람이 고른 범주를 새 result가 올 때까지 기억한다.
+ * 2. 사람이 고른 범주를 사람이 고른 result가 올 때까지 기억한다.
  * 3. 저장된 확신도로 넘기기를 다시 계산한다(라우팅만 확인).
  *
  * 근거: docs/11-api.md 3절 · docs/03-routing.md 3절 · D-0017
@@ -25,7 +25,7 @@ export interface RunState {
   decisions: Record<string, Decision>
   outcomes: Record<string, Outcome>
   results: Record<string, Result>
-  /** group_id → 사람이 고른 범주. 새 result를 기다리는 중 */
+  /** group_id → 사람이 고른 범주. 사람이 고른 result를 기다리는 중 */
   picking: Record<string, string>
   finished: boolean
   failed: string | null
@@ -57,12 +57,13 @@ function apply(state: RunState, event: RunEvent): RunState {
       return { ...state, outcomes: { ...state.outcomes, [event.outcome.segment_id]: event.outcome } }
     case 'result': {
       const id = event.result.group_id
-      return { ...state, results: { ...state.results, [id]: event.result }, picking: without(state.picking, id) }
+      const picking = event.result.picked_by_human ? without(state.picking, id) : state.picking
+      return { ...state, results: { ...state.results, [id]: event.result }, picking }
     }
     case 'run_finished':
       return { ...state, finished: true }
     case 'run_failed':
-      return { ...state, failed: event.message, picking: {} }
+      return { ...state, failed: event.message }
     default:
       return state
   }

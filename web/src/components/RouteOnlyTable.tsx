@@ -7,7 +7,7 @@
  * 2026-12-23  eple-lab (Claude)  처음 작성
  */
 import type { Segment } from '../api/types'
-import { findTab } from '../state/view'
+import { findTab, FLAG_TEXT } from '../state/view'
 import type { CardContext } from './Cards'
 import { Tag, TimeChip } from './common'
 
@@ -27,7 +27,10 @@ export function RouteOnlyTable({ segments, places, ctx }: Props) {
             return (
               <tr key={s.id}>
                 <td className="num"><TimeChip t={s.start} seek={ctx.seek} /></td>
-                <td>{s.text.length > 44 ? `${s.text.slice(0, 44)}…` : s.text}</td>
+                <td>
+                  {s.text.length > 44 ? `${s.text.slice(0, 44)}…` : s.text}
+                  {d.flagged && <div className="warn">{FLAG_TEXT}</div>}
+                </td>
                 <td><Tag color={tab.color}>{tab.label}</Tag></td>
                 <td className="num">{d.confidence.toFixed(2)}</td>
                 <td className="num">{d.joke.toFixed(2)}</td>

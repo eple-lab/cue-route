@@ -19,7 +19,7 @@ export interface RouteConfig { name: string; label: string; description: string;
 
 export interface Decision {
   segment_id: string; route: string | null; confidence: number; joke: number; unclear: number; refused: boolean;
-  reason: string; rule: string | null; router: string; model: string | null; error: string | null;
+  flagged: boolean; reason: string; rule: string | null; router: string; model: string | null; error: string | null;
 }
 export interface Outcome { segment_id: string; action: Action; route: string | null; handoff: HandoffReason | null; rechecked: boolean }
 

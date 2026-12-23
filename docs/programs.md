@@ -2,6 +2,10 @@
 
 | 이름 | 하는 일 | 상태 | 실행 |
 | --- | --- | --- | --- |
+| `cue-route serve` | 서버와 화면 | 사용 중 | `uv run cue-route serve` (`--route-only`, `--router rule`, `--port 8000`) |
+| `web/` | React 강의 화면 | 사용 중 | `web` 폴더에서 `npm install`, `npm run build`. 고치는 중에는 `npm run dev` |
+| `scripts/evaluate.py` | 라우팅 채점, HTML 결과 | 사용 중 | `uv run python scripts/evaluate.py --router decisions` (`--no-manual`, `--no-recheck`) |
+| 테스트 | 모델을 부르지 않는 테스트 | 사용 중 | `uv run pytest`, `web` 폴더에서 `npm test` |
 | `poc/poc01_claude_cli_router.py` | 조각을 하나씩 분류 | PoC | `uv run --no-project python -I poc/poc01_claude_cli_router.py sonnet <결과.json>` |
 | `poc/poc02_claude_cli_batch.py` | 조각을 묶어 분류 | PoC | `uv run --no-project python poc/poc02_claude_cli_batch.py sonnet <결과.json>` |
 | `poc/poc03_player_sync.html` | 영상과 대본 맞추기 | PoC | `poc` 폴더에서 로컬 서버를 켜고 브라우저로 연다 |

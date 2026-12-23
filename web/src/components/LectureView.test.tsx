@@ -1,5 +1,5 @@
 // 카드 상태, 검토 고르기, 탭, 라우팅만 확인, 영상 실패. 근거: docs/mockups/lecture-v1.html
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ApiFailure } from '../api/client'
 import { demoSource, type Source } from '../api/source'
@@ -147,7 +147,7 @@ describe('그 밖의 화면', () => {
   it('라우팅만 확인: 기준을 옮기면 저장된 값으로 다시 계산한다', async () => {
     const { source } = fake([
       started({ route_only: true }),
-      { type: 'decision', decision: { segment_id: 's001', route: 'QNA', confidence: 0.6, joke: 0, unclear: 0, refused: false,
+      { type: 'decision', decision: { segment_id: 's001', route: 'QNA', confidence: 0.6, joke: 0, unclear: 0, refused: false, flagged: false,
         reason: '', rule: null, router: 'rule', model: null, error: null } },
       finished,
     ])
@@ -179,5 +179,110 @@ describe('그 밖의 화면', () => {
     const source: Source = { frozen: false, pick: async () => ({}), events: async () => { throw new ApiFailure('not_found', '없는 실행이에요') } }
     show(source)
     expect((await screen.findByRole('alert')).textContent).toBe('없는 실행이에요')
+  })
+})
+
+const human = (over: Partial<Result>) => result({ group_id: 'g002', segment_ids: ['s002'], start: 10, route: 'QNA', picked_by_human: true, ...over })
+const answered = { kind: 'qa_pairs' as const, pairs: [{ question: '새 질문', answer: '새 답' }] }
+const WAIT = '고른 범주로 정리하는 중이에요…'
+
+describe('독립 검토에서 나온 것', () => {
+  it('정리 중에 고른 묶음은 run_failed 뒤에 온 결과도 받는다', async () => {
+    const log = review.slice(0, 3)
+    let done = false
+    const source: Source = { frozen: false, pick: async () => ({}), events: async (_id, after) => ({ events: log.slice(after), next: log.length, done }) }
+    show(source)
+    await screen.findByText('시험 강의')
+    fireEvent.click(tab(/검토 대기/))
+    fireEvent.click(screen.getByRole('button', { name: '질의응답' }))
+    log.push({ type: 'run_failed', message: '멈췄어요' }, result({ group_id: 'g002', segment_ids: ['s002'], route: 'QNA', status: 'failed' }))
+    expect(await screen.findByText(WAIT)).toBeTruthy()
+    await screen.findByRole('alert')
+    expect(screen.getByText(WAIT)).toBeTruthy()
+    log.push(human({ output: answered }))
+    done = true
+    expect(await screen.findByText('새 답')).toBeTruthy()
+  })
+
+  it('끝난 뒤 60초가 지나도 결과가 없으면 고르기를 되돌린다', async () => {
+    vi.useFakeTimers()
+    try {
+      const { source } = fake(review)
+      show(source)
+      const wait = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync(ms) })
+      await wait(20)
+      fireEvent.click(tab(/검토 대기/))
+      fireEvent.click(screen.getByRole('button', { name: '질의응답' }))
+      await wait(59000)
+      expect(screen.getByText(WAIT)).toBeTruthy()
+      await wait(2000)
+      expect(screen.queryByText(WAIT)).toBeNull()
+      expect(screen.getByRole('alert').textContent).toBe('시간이 너무 걸려요. 다시 골라 주세요')
+      fireEvent.click(tab(/검토 대기/))
+      expect(screen.getByText('농담 말투에 할 일이 섞여 있어요')).toBeTruthy()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it.each([true, false])('실패한 카드(사람이 고름: %s)는 같은 범주로 다시 보낸다', async (picked) => {
+    const pick = vi.fn(async () => ({}))
+    const { log, source } = fake([started(), human({ status: 'failed', picked_by_human: picked }), finished], pick)
+    show(source)
+    await screen.findByText('시험 강의')
+    fireEvent.click(tab(/질문과 답/))
+    fireEvent.click(screen.getByRole('button', { name: '다시 시도' }))
+    expect(screen.getByText(WAIT)).toBeTruthy()
+    expect(pick).toHaveBeenCalledWith('r1', 'g002', 'QNA')
+    log.push(human({ output: answered }))
+    expect(await screen.findByText('새 답')).toBeTruthy()
+  })
+
+  it('다시 시도가 거절되면 그 탭에 머물고 알린다', async () => {
+    const { source } = fake([started(), human({ status: 'failed' }), finished], async () => { throw new ApiFailure('busy', '이미 정리하는 중이에요') })
+    show(source)
+    await screen.findByText('시험 강의')
+    fireEvent.click(tab(/질문과 답/))
+    fireEvent.click(screen.getByRole('button', { name: '다시 시도' }))
+    expect((await screen.findByRole('alert')).textContent).toBe('이미 정리하는 중이에요')
+    expect(tab(/질문과 답/).getAttribute('aria-selected')).toBe('true')
+    expect(screen.getByRole('button', { name: '다시 시도' })).toBeTruthy()
+  })
+
+  it.each([false, true])('할 일 체크는 탭을 바꿔도 남는다 (저장 막힘: %s)', async (blocked) => {
+    if (blocked) {
+      vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('blocked') })
+      vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('blocked') })
+    }
+    const item = { task: '올리기', status: 'no_deadline' as const, due_text: '', due_date: null }
+    const id = blocked ? 'g008' : 'g007'
+    show(fake([started(), result({ group_id: id, route: 'TASK', output: { kind: 'checklist', items: [item] } }), finished]).source)
+    await screen.findByText('시험 강의')
+    fireEvent.click(tab(/할 일/))
+    const box = () => screen.getByRole('checkbox') as HTMLInputElement
+    expect(box().checked).toBe(false)
+    fireEvent.click(box())
+    fireEvent.click(tab(/개념 노트/))
+    fireEvent.click(tab(/할 일/))
+    expect(box().checked).toBe(true)
+    vi.restoreAllMocks()
+  })
+
+  const flagged = (segment_id: string): RunEvent => ({ type: 'decision', decision: {
+    segment_id, route: 'CONCEPT', confidence: 0.9, joke: 0, unclear: 0, refused: false, flagged: true,
+    reason: '', rule: null, router: 'rule', model: null, error: null } })
+  const NOTICE = 'AI에게 시키는 말이 들어 있어요. 따르지 않았어요'
+
+  it('시키는 말이 든 카드에 알린다', async () => {
+    show(fake([...review.slice(0, 3), flagged('s002'), result({}), finished]).source)
+    await screen.findByText('시험 강의')
+    expect(screen.queryByText(NOTICE)).toBeNull()
+    fireEvent.click(tab(/검토 대기/))
+    expect(screen.getByText(NOTICE).className).toBe('warn')
+  })
+
+  it('라우팅만 확인 표에도 표시한다', async () => {
+    show(fake([started({ route_only: true }), flagged('s001'), finished]).source)
+    expect(await screen.findByText(NOTICE)).toBeTruthy()
   })
 })

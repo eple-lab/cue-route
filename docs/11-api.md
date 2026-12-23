@@ -9,7 +9,7 @@
 | `GET /api/demo` | | `Demo`: 직접 쓴 데모 대본, 주소, 올린 날 |
 | `POST /api/runs` | `RunRequest`: `video_url`, `transcript`, `uploaded_on`(없으면 `null`), `title` | 201 `{run_id}` |
 | `GET /api/runs/{run_id}/events?after=N` | N: 이미 받은 사건 수 | `EventPage`: `events`, `next`, `done` |
-| `POST /api/runs/{run_id}/groups/{group_id}/route` | `{route}`: 범주 이름 또는 `OUT_OF_SCOPE` | 202 `{}`. 결과는 사건으로 온다 |
+| `POST /api/runs/{run_id}/groups/{group_id}/route` | `{route}`: 범주 이름 또는 `OUT_OF_SCOPE`. 검토 대기이거나 실패한 묶음만 | 202 `{}`. 결과는 사건으로 온다 |
 
 - 화면은 0.7초마다 `events`를 묻는다. `done`이면 멈추고, 범주를 고른 뒤에는 그 묶음의 새 `result`가 올 때까지 다시 묻는다.
 - 묻고 답하는 방식을 고른 이유: 새로고침해도 처음부터 다시 받을 수 있고, 공개 데모는 같은 사건을 파일에서 읽으면 된다([D-0014](decisions/0014-demo-scope.md)).
@@ -19,9 +19,11 @@
 
 | 상태 | `code` | 때 |
 | --- | --- | --- |
-| 400 | `bad_url`, `bad_transcript`, `bad_date`, `bad_route` | 입력이 잘못됨 |
+| 400 | `bad_url`, `bad_transcript`, `bad_date`, `bad_route`, `bad_request` | 입력이 잘못됨 |
 | 404 | `not_found` | 없는 실행이나 묶음 |
 | 409 | `busy` | 이미 정리하는 중 |
+| 403 | `forbidden` | 허용하지 않은 주소에서 온 요청 |
+| 413 | `bad_transcript` | 보낸 내용이 1MB를 넘음 |
 | 500 | `server_error` | 그 밖. 자세한 내용은 보이지 않는다 |
 
 ## 3. 사건의 순서

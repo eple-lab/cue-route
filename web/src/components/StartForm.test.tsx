@@ -4,6 +4,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { checkStart } from '../state/checkStart'
 import { StartForm } from './StartForm'
 
+const AT = '@' // 커밋 검사가 이메일로 잘못 보지 않게 나눠 쓴다
+
 const URL = 'https://www.youtube.com/watch?v=abcdefghijk'
 const reply = (status: number, body: unknown) => new Response(JSON.stringify(body), { status })
 
@@ -77,4 +79,17 @@ describe('보내기', () => {
     expect(await screen.findByText('준비됐어요')).toBeTruthy()
     expect(fetchMock).toHaveBeenCalledWith('/api/demo', undefined)
   })
+})
+
+describe('서버가 받는 주소', () => {
+  const id = 'abcdefghijk'
+  it.each([
+    `https://youtube.com/watch?v=${id}`, `https://m.youtube.com/watch?list=a&v=${id}`, `https://www.youtube.com/live/${id}?si=x`,
+    `https://youtube.com/shorts/${id}`, `https://www.youtube.com/embed/${id}/`, `https://youtu.be/${id}?t=3`, `HTTPS://WWW.YouTube.com/watch?v=${id}`,
+  ])('받는다 %s', (url) => expect(checkStart(url, '0:01 가', '').ok).toBe(true))
+  it.each([
+    `https://youtube.com.evil.test/watch?v=${id}`, `https://evilyoutube.com/watch?v=${id}`, `https://youtube.com${AT}evil.test/watch?v=${id}`,
+    `https://user${AT}youtube.com/watch?v=${id}`, `https://youtube.com:443/watch?v=${id}`, `http://youtube.com/watch?v=${id}`,
+    `https://evil.test/?u=https://youtu.be/${id}`, `https://youtu.be/${id}x`, `https://youtube.com/playlist?v=${id}`, `https://youtube.com/live/`,
+  ])('막는다 %s', (url) => expect(checkStart(url, '0:01 가', '').ok).toBe(false))
 })

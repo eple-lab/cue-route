@@ -35,10 +35,30 @@
 자세한 내용은 [PoC 기록](docs/poc/README.md)에 있습니다.
 
 ## 진행 상황
-기획, 실험, 1차 평가셋(조정용 24건, holdout 24건), 화면 시안을 마쳤고 **본 구현을 하는 중**입니다. 남은 일은 [목표 체크리스트](docs/07-goal-checklist.md)에 있습니다.
+대본을 넣으면 분류부터 정리까지 끝까지 돕니다. **정리 결과의 채점과 holdout 평가는 아직입니다.** 남은 일은 [목표 체크리스트](docs/07-goal-checklist.md)에 있습니다.
+
+라우터 세 가지를 조정용 24건으로 비교한 첫 결과는 [평가 기록](docs/12-evaluation-log.md)에 있습니다. 평가셋을 만든 모델과 라우터의 모델이 같은 계열이라, 점수를 그대로 믿지 않고 한계를 함께 적었습니다.
+
+## 실행하기
+필요한 것: Python 3.12, [uv](https://docs.astral.sh/uv/), Node.js, 그리고 모델 하나(로그인한 Claude Code 또는 OpenAI 키).
+
+```bash
+cp .env.example .env          # 값을 채웁니다
+uv sync
+cd web && npm install && npm run build && cd ..
+uv run cue-route serve        # http://127.0.0.1:8000
+```
+
+| 옵션 | 하는 일 |
+| --- | --- |
+| `--route-only` | 라우팅만 확인합니다. 정리하는 LLM을 부르지 않습니다 |
+| `--route-only --router rule` | 모델을 하나도 부르지 않습니다 |
+| `--port 8001` | 다른 포트로 켭니다 |
+
+테스트는 모델을 부르지 않습니다: `uv run pytest`, `web` 폴더에서 `npm test`.
 
 ## 문서
-[전체 목차](docs/README.md) · [개요](docs/00-overview.md) · [아키텍처](docs/02-architecture.md) · [평가 계획](docs/04-evaluation.md) · [보안](docs/05-security.md)
+[전체 목차](docs/README.md) · [개요](docs/00-overview.md) · [아키텍처](docs/02-architecture.md) · [평가 계획](docs/04-evaluation.md) · [보안](docs/05-security.md) · [병렬 개발에서 배운 것](docs/10-parallel-work.md)
 
 ## 데이터와 저작권
 저장소의 대본과 평가셋은 이 프로젝트를 위해 새로 쓴 글입니다. 실제 강의 대본은 저장소에 올리지 않습니다.

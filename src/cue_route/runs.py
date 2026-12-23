@@ -46,7 +46,7 @@ class NotFound(Exception):
 
 
 class BadRoute(Exception):
-    """고를 수 없는 범주이거나 지금 고를 수 없는 묶음."""
+    """고를 수 없는 범주이거나, 이미 정리가 끝난 묶음."""
 
 
 @dataclass(frozen=True)
@@ -70,6 +70,7 @@ class Runs:
         self._picking: set[tuple[str, str]] = set()
         self._active = False
         self._lock = threading.Lock()
+        self._report_lock = threading.Lock()
         self._pool = ThreadPoolExecutor(4, thread_name_prefix="run")
 
     def start(self, lecture: Lecture, transcript: str, cues: list[Cue], segments: list[Segment]) -> str:
@@ -108,20 +109,20 @@ class Runs:
         return rows, following, idle
 
     def pick(self, run_id: str, group_id: str, route: str) -> None:
-        """검토 대기 묶음의 범주를 사람이 고른다. 결과는 사건으로 온다."""
-        events = self._open(run_id)
-        rows, _ = events.read(0)
-        started = rows[0]
-        latest = {r["result"]["group_id"]: r["result"] for r in rows if r["type"] == "result"}
-        if group_id not in latest:
-            raise NotFound
-        if (started["route_only"] or self._engine.route_only or latest[group_id]["action"] != REVIEW
-                or route not in {OUT_OF_SCOPE, *(r.name for r in self._engine.config.routes)}):
-            raise BadRoute
-        key = (run_id, group_id)
-        with self._lock:
+        """검토 대기 묶음의 범주를 사람이 고르거나, 실패한 묶음을 다시 정리한다. 결과는 사건으로 온다."""
+        events, key = self._open(run_id), (run_id, group_id)
+        with self._lock:  # 고를 수 있는지 보는 일과 표시하는 일 사이에 다른 요청이 끼지 못하게 한다
             if key in self._picking:
                 raise Busy
+            rows, _ = events.read(0)
+            started = rows[0]
+            latest = {r["result"]["group_id"]: r["result"] for r in rows if r["type"] == "result"}
+            if group_id not in latest:
+                raise NotFound
+            open_again = latest[group_id]["action"] == REVIEW or latest[group_id]["status"] == "failed"
+            if (started["route_only"] or self._engine.route_only or not open_again
+                    or route not in {OUT_OF_SCOPE, *(r.name for r in self._engine.config.routes)}):
+                raise BadRoute
             self._picking.add(key)
             self._working[run_id] += 1
         segments = [Segment.model_validate(s) for s in started["segments"]]
@@ -208,7 +209,8 @@ class Runs:
 
     def _write_report(self, run_id: str, events: RunLog) -> None:
         try:
-            html = run_html(events.read(0)[0])
-            (self._folder / run_id / "report.html").write_text(html, encoding="utf-8", newline="\n")
+            with self._report_lock:
+                html = run_html(events.read(0)[0])
+                (self._folder / run_id / "report.html").write_text(html, encoding="utf-8", newline="\n")
         except Exception as error:  # 보고서를 못 써도 정리 결과는 남아 있다
             log.error("보고서 쓰기 실패: %s", type(error).__name__)

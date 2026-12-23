@@ -30,7 +30,7 @@ import { Transcript } from './Transcript'
 interface Props { source: Source; runId: string; theme: Theme; onNew: () => void; pollMs?: number }
 
 export function LectureView({ source, runId, theme, onNew, pollMs }: Props) {
-  const { state, loadError, pick } = useRun(source, runId, pollMs)
+  const { state, loadError, expired, pick } = useRun(source, runId, pollMs)
   const fresh = (
     <button type="button" className="btn" onClick={onNew} disabled={source.frozen}
       title={source.frozen ? '미리 만들어 둔 결과예요' : undefined}>새 강의</button>
@@ -49,7 +49,7 @@ export function LectureView({ source, runId, theme, onNew, pollMs }: Props) {
     )
   }
   return (
-    <Lecture state={state} started={state.started} loadError={loadError} pick={pick}
+    <Lecture state={state} started={state.started} loadError={loadError} expired={expired} pick={pick}
       frozen={source.frozen} theme={theme} fresh={fresh} />
   )
 }
@@ -58,13 +58,14 @@ interface LectureProps {
   state: RunState
   started: Started
   loadError: string | null
+  expired: string | null
   pick: (groupId: string, route: string) => Promise<string | null>
   frozen: boolean
   theme: Theme
   fresh: React.ReactNode
 }
 
-function Lecture({ state, started, loadError, pick, frozen, theme, fresh }: LectureProps) {
+function Lecture({ state, started, loadError, expired, pick, frozen, theme, fresh }: LectureProps) {
   const { lecture, segments } = started
   const tabs = useMemo(() => makeTabs(started.routes), [started.routes])
   const cues = useMemo(() => segmentCues(started.cues, segments), [started.cues, segments])
@@ -92,7 +93,7 @@ function Lecture({ state, started, loadError, pick, frozen, theme, fresh }: Lect
       regated[d.segment_id] = gate(d, started.routes, { ...started, threshold })
   }
   const places = routeOnly ? regated : segmentRoutes(state)
-  const ctx: CardContext = { tabs, cues, decisions: state.decisions, seek }
+  const ctx: CardContext = { runId: started.run_id, tabs, cues, decisions: state.decisions, seek }
 
   // 결과를 탭별로 나눈다. 고른 범주를 기다리는 묶음은 그 탭에 둔다.
   const tabOf = (r: (typeof results)[number]) =>
@@ -115,6 +116,12 @@ function Lecture({ state, started, loadError, pick, frozen, theme, fresh }: Lect
       setPickError(error)
       setSelected(REVIEW)
     }
+  }
+
+  // 다시 시도는 같은 범주라서 탭을 옮기지 않는다
+  const retry = async (groupId: string, route: string) => {
+    setPickError(null)
+    setPickError(await pick(groupId, route))
   }
 
   let status: React.ReactNode
@@ -155,9 +162,9 @@ function Lecture({ state, started, loadError, pick, frozen, theme, fresh }: Lect
           <span className="num">검토 대기 {reviewCount} / {Object.keys(regated).length}</span>
         </div>
       )}
-      {(state.failed || pickError || loadError) && (
+      {(state.failed || pickError || expired || loadError) && (
         <div className="alert" role="alert">
-          {state.failed ?? pickError ?? loadError}
+          {pickError ?? expired ?? state.failed ?? loadError}
           {state.failed && fresh}
         </div>
       )}
@@ -193,7 +200,11 @@ function Lecture({ state, started, loadError, pick, frozen, theme, fresh }: Lect
                       pick={(route) => void choose(r.group_id, route)} />
                   )
                 }
-                return <ResultCard key={r.group_id} result={r} now={now} ctx={ctx} />
+                const route = r.status === 'failed' && r.action === 'HANDLE' ? r.route : null
+                return (
+                  <ResultCard key={r.group_id} result={r} now={now} frozen={frozen} ctx={ctx}
+                    retry={route ? () => void retry(r.group_id, route) : undefined} />
+                )
               })}
               {!shown.length && !running && <p className="empty">{findTab(tabs, selected).empty}</p>}
               {running && <div className="card wait">다음 조각을 정리하고 있어요…</div>}

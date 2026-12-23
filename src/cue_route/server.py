@@ -21,6 +21,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
+from starlette.exceptions import HTTPException
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from cue_route.models import Lecture
@@ -106,6 +107,10 @@ def create_app(engine: Engine, *, results: Path, demo: Path, web: Path | None = 
     @app.exception_handler(RequestValidationError)
     async def on_invalid(_: Request, __: RequestValidationError) -> JSONResponse:
         return _error(400, "bad_request", "보낸 내용을 확인해 주세요")
+
+    @app.exception_handler(HTTPException)
+    async def on_http(_: Request, error: HTTPException) -> JSONResponse:
+        return _error(error.status_code, "not_found" if error.status_code == 404 else "bad_request", "없는 주소이거나 쓸 수 없는 방식이에요")
 
     @app.get("/api/meta")
     def meta() -> dict:

@@ -15,7 +15,7 @@ def test_two_shapes_give_same_cues():
 
 
 def test_bom_crlf_tabs_special_characters():
-    cues = parse_transcript("\ufeff0:01\r\n\t<script>alert(1)</script>\r\n\r\n0:05\t\"따옴표\" & 😀\r\n0:07\r\n")
+    cues = parse_transcript("\ufeff0:01\t<script>alert(1)</script>\r\n\r\n0:05\t\"따옴표\" & 😀\r\n0:07\r\n")
     assert [c.text for c in cues] == ["<script>alert(1)</script>", '"따옴표" & 😀']
 
 
@@ -44,3 +44,42 @@ def test_video_id(url):
 def test_bad_url(url):
     with pytest.raises(VideoUrlError):
         parse_video_id(url)
+
+
+def read(text):
+    return [(c.t, c.text) for c in parse_transcript(text)]
+
+
+def test_two_line_text_starting_with_time():
+    assert read("0:06\n마감은\n0:12\n10:30 까지예요\n0:18\n끝") == [(6, "마감은"), (12, "10:30 까지예요"), (18, "끝")]
+    assert read("0:06\n마감은\n0:12\n23:59 까지") == [(6, "마감은"), (12, "23:59 까지")]
+    assert read("0:06\n10:30 까지예요") == [(6, "10:30 까지예요")]
+
+
+def test_two_line_text_that_is_only_a_time():
+    assert read("0:06\n10:30\n0:12\n끝") == [(6, "10:30"), (12, "끝")]
+    assert read("0:06\n가\n0:12\n0:03\n0:18\n끝") == [(6, "가"), (12, "0:03"), (18, "끝")]
+
+
+def test_one_line_continuation_starting_with_time():
+    assert read("0:06 마감은\n10:30 까지예요\n0:12 끝") == [(6, "마감은 10:30 까지예요"), (12, "끝")]
+    assert read("0:06 가\n0:12 나\n0:03 이라고\n0:18 다") == [(6, "가"), (12, "나 0:03 이라고"), (18, "다")]
+
+
+@pytest.mark.parametrize("stamp,spoken", [
+    ("0:06", "6초"), ("1:23", "1분 23초"), ("1:00", "1분"), ("1:02:03", "1시간 2분 3초"),
+    ("1:23", "1 minute, 23 seconds"), ("0:01", "1 second")])
+def test_spoken_time_line_is_dropped(stamp, spoken):
+    assert [text for _, text in read(f"{stamp}\n{spoken}\n안녕하세요")] == ["안녕하세요"]
+
+
+def test_spoken_time_kept_when_different_or_not_next():
+    assert read("0:06\n7초\n가") == [(6, "7초 가")]
+    assert read("0:06\n가\n6초") == [(6, "가 6초")]
+    assert read("0:06 잠깐\n6초") == [(6, "잠깐 6초")]
+
+
+@pytest.mark.parametrize("text", ["0:10\n가\n0:05\n나", "0:30\n가\n0:20\n나\n0:10\n다", "0:30 가\n0:20 나\n0:10 다"])
+def test_reverse_order_still_rejected(text):
+    with pytest.raises(TranscriptError):
+        parse_transcript(text)

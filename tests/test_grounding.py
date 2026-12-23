@@ -37,3 +37,31 @@ def test_ungrounded():
     assert find("삼십 퍼센트", "이번 주") == ["삼십"]
     assert find("세 개", "두 개") == ["세"]
     assert find("2번", "이번 주") == ["2"]
+
+
+@pytest.mark.parametrize("output, source", [
+    ("3만 5천 원", "삼만 오천 원"),
+    ("35,000원", "3만 5천 원"),
+    ("삼만 오천 원", "35000원"),
+    ("25명", "스물다섯 명"),
+    ("32개", "서른두 개"),
+    ("천장을 봐요", ""),
+    ("십분 활용해요", ""),
+    ("사일로를 없애요", ""),
+    ("1 - p", "일 빼기 피"),
+    ("x^2", "엑스 제곱"),
+])
+def test_grounded_compound(output, source):
+    assert find(output, source) == []
+
+
+@pytest.mark.parametrize("output, source, missing", [
+    ("3만 5천 원", "삼만 원", ["3만 5천"]),
+    ("25명", "스무 명, 다섯 명", ["25"]),
+    ("천 장", "", ["천"]),
+    ("십분 뒤", "", ["십"]),
+    ("x^2", "엑스", ["2"]),
+    ("2개", "엑스 제곱", ["2"]),
+])
+def test_compound_still_caught(output, source, missing):
+    assert find(output, source) == missing

@@ -9,7 +9,7 @@
 import type { HandoffReason, Result } from '../api/types'
 import { OUT, REVIEW } from '../state/run'
 import { findTab, HANDOFF_TEXT, originalText, tint } from '../state/view'
-import { Why, type CardContext } from './Cards'
+import { FlagNotice, Why, type CardContext } from './Cards'
 import { TimeChip } from './common'
 
 interface Props {
@@ -30,6 +30,7 @@ export function ReviewCard({ result, reason, now, frozen, ctx, pick }: Props) {
         <TimeChip t={result.start} seek={ctx.seek} />
       </div>
       <p className="quote">{originalText(result, ctx.cues)}</p>
+      <FlagNotice result={result} ctx={ctx} />
       <div className="pick" role="group" aria-label="보낼 곳 고르기">
         {choices.map((t) => (
           <button key={t.key} type="button" className="btn" style={tint(t.color)} disabled={frozen} onClick={() => pick(t.key)}>

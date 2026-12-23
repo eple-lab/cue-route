@@ -57,6 +57,8 @@ export const HANDOFF_TEXT: Record<HandoffReason, string> = {
   unknown_route: '설정에 없는 범주예요',
 }
 
+export const FLAG_TEXT = 'AI에게 시키는 말이 들어 있어요. 따르지 않았어요'
+
 const TOOL_TEXT: Record<string, string> = {
   resolve_date: '날짜 계산', get_context: '앞뒤 대본 읽기', search_transcript: '대본에서 찾기',
 }

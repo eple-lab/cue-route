@@ -183,3 +183,35 @@ def test_hidden_instruction_stays_data():
 def test_llm_error_goes_up(name, error):
     with pytest.raises(type(error)):
         run(name, FakeLLM(error), "내용", tools=("get_context",))
+
+
+# 올린 날 2026-12-23(수)
+@pytest.mark.parametrize("source, due", [
+    ("11월 5일까지 내요", "1월 5일"),
+    ("십일월 오일까지 내요", "일월 오일"),
+    ("15일까지 내요", "5일"),
+    ("이십 오일까지 내요", "오일"),
+    ("내일모레까지 내요", "내일"),
+])
+def test_piece_of_another_number_is_not_in_source(source, due):
+    llm = FakeLLM(tasks(("내기", due)))
+    result = run("checklist", llm, source, uploaded_on=date(2026, 12, 23))
+    item = result.output.items[0]
+    assert (item.due_text, item.due_date, item.status) == ("", None, "needs_check")
+    assert "원문에 없는 날짜 표현을 뺐어요" in result.warnings
+
+
+@pytest.mark.parametrize("source, due, expected", [
+    ("다음 주 월요일부터 금요일까지 해요", "금요일", date(2027, 1, 1)),
+    ("다음 주 월요일부터 금요일까지 해요", "금요일까지", date(2027, 1, 1)),
+    ("다음 주에 라이브가 있고 금요일까지 내요", "금요일", None),
+    ("금요일 전날까지 내요", "금요일", date(2026, 12, 24)),
+    ("금요일 이후에 내요", "금요일", None),
+    ("12월 31일 하루 전에 내요", "12월 31일", date(2026, 12, 30)),
+    ("내일 5시까지 내요", "내일", date(2026, 12, 24)),
+    ("오늘 5일 치를 내요", "5일", None),
+])
+def test_context_around_due_text(source, due, expected):
+    llm = FakeLLM(tasks(("내기", due)))
+    item = run("checklist", llm, source, uploaded_on=date(2026, 12, 23)).output.items[0]
+    assert item.due_date == expected

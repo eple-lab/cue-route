@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import logging
 import os
+import socket
 import sys
 from pathlib import Path
 
@@ -49,6 +50,12 @@ def build_engine(*, router: str, provider: str, model: str | None, route_only: b
         recheck=make_rechecker(llm, config=config, manual=manual) if llm else None)
 
 
+def port_in_use(port: int) -> bool:
+    with socket.socket() as s:
+        s.settimeout(1)
+        return s.connect_ex(("127.0.0.1", port)) == 0
+
+
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     load_dotenv(ROOT / ".env")
@@ -62,6 +69,9 @@ def main() -> int:
     args = parser.parse_args()
     if args.router not in ROUTERS:  # 기본값(.env)은 argparse가 검사하지 않는다
         parser.error(f"ROUTER는 {', '.join(ROUTERS)} 중 하나여야 해요")
+    if port_in_use(args.port):
+        print(f"{args.port}번 포트를 이미 쓰고 있어요. 켜 둔 cue-route를 끄거나 --port로 다른 번호를 주세요")
+        return 2
     provider, model = os.environ.get("LLM_PROVIDER") or "claude_cli", os.environ.get("LLM_MODEL") or None
     logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(name)s %(message)s")
     try:

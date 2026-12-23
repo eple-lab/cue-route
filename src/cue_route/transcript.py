@@ -18,6 +18,9 @@ from urllib.parse import parse_qs, urlsplit
 from cue_route.models import Cue
 
 STAMP = re.compile(r"^\s*((?:[0-9]{1,2}:)?[0-9]{1,2}:[0-5][0-9])(?:\s+(.*))?$")
+SPOKEN = re.compile(
+    r"(?:([0-9]{1,2})\s*시간)?\s*(?:([0-9]{1,2})\s*분)?\s*(?:([0-9]{1,2})\s*초)?"
+    r"|(?:([0-9]{1,2}) hours?,?)? ?(?:([0-9]{1,2}) minutes?,?)? ?(?:([0-9]{1,2}) seconds?)?")
 VIDEO_ID = re.compile(r"[A-Za-z0-9_-]{11}")
 YOUTUBE_HOSTS = {"youtube.com", "www.youtube.com", "m.youtube.com"}
 MAX_INPUT = 200_000
@@ -38,20 +41,58 @@ def _seconds(stamp: str) -> int:
     return total
 
 
+def _spoken(line: str) -> int | None:
+    """유튜브가 시각 옆에 붙이는 읽기용 글이면 그 초. 아니면 None."""
+    found = SPOKEN.fullmatch(line)
+    if not found or not any(found.groups()):
+        return None
+    hours, minutes, seconds = (int(found[i] or found[i + 3] or 0) for i in (1, 2, 3))
+    return hours * 3600 + minutes * 60 + seconds
+
+
+def _rows(lines: list[str]) -> list[tuple[int, list[str]]]:
+    """(초, 글 조각들) 목록. 입력 전체의 모양을 먼저 정한다."""
+    stamps = {i: (_seconds(m[1]), (m[2] or "").strip()) for i, line in enumerate(lines) if (m := STAMP.match(line))}
+    bare = [i for i, (_, rest) in stamps.items() if not rest]
+    with_text = len(stamps) - len(bare)
+    # 시각만 있는 줄이 더 많으면 두 줄 모양. 같으면 첫 시각 줄을 따른다
+    two_line = len(bare) > with_text or (len(bare) == with_text and bool(bare) and bare[0] == min(stamps))
+    times = [i for i in stamps if not two_line or i in bare]
+    following = {i: stamps[j][0] for i, j in zip(times, times[1:])}
+
+    rows: list[tuple[int, list[str]]] = []
+    after_bare = False  # 바로 앞 줄이 시각만 있는 시각 줄인지
+    for i, line in enumerate(lines):
+        words = line.strip()
+        if not words:
+            continue
+        is_time = i in times
+        if is_time and rows:
+            t, prev, nxt = stamps[i][0], rows[-1][0], following.get(i)
+            outside = nxt is not None and prev <= nxt < t  # 뒤 시각보다 혼자 앞서 있다
+            if two_line:  # 시각 바로 다음의 시각은 흐름에 안 맞으면 글이다
+                is_time = not (after_bare and (t < prev or outside))
+            else:  # 앞뒤는 순서가 맞는데 이 줄만 어긋나면 이어지는 글이다
+                is_time = not (outside or (nxt is not None and t < prev <= nxt))
+        if is_time:
+            t, rest = stamps[i]
+            rows.append((t, [rest]))
+            after_bare = not rest
+            continue
+        if not rows:
+            raise TranscriptError("대본 첫 줄에 시간이 없어요. 시간과 글을 함께 붙여넣어 주세요")
+        if not (after_bare and _spoken(words) == rows[-1][0]):
+            rows[-1][1].append(words)
+        after_bare = False
+    return rows
+
+
 def parse_transcript(text: str) -> list[Cue]:
     if not text or not text.strip("\ufeff \t\r\n"):
         raise TranscriptError("대본이 비어 있어요")
     if len(text) > MAX_INPUT:
         raise TranscriptError("대본이 너무 길어요. 20만 자까지 넣을 수 있어요")
-    rows: list[tuple[int, list[str]]] = []
-    for line in text.lstrip("\ufeff").splitlines():
-        found = STAMP.match(line)
-        if found:
-            rows.append((_seconds(found[1]), [(found[2] or "").strip()]))
-        elif line.strip():
-            if not rows:
-                raise TranscriptError("대본 첫 줄에 시간이 없어요. 시간과 글을 함께 붙여넣어 주세요")
-            rows[-1][1].append(line.strip())
+    rows = _rows(text.lstrip("\ufeff").splitlines())
     if not rows:
         raise TranscriptError("대본이 비어 있어요")
     cues = [Cue(t=t, text=joined) for t, parts in rows if (joined := " ".join(p for p in parts if p))]

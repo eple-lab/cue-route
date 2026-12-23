@@ -1,23 +1,29 @@
 # 이어받기 노트
 
-기준: 2026-12-23. PoC, 평가셋, 분류 매뉴얼, 화면 시안까지 있고 본 구현은 시작하지 않았다.
+기준: 2026-12-23. **본 구현이 데모 대본으로 처음부터 끝까지 돈다.** 정리 결과의 채점과 holdout이 남았다.
 
 ## 지금 상태
-- 커밋 `9925d8d`, `62048d0`, `083315d`, `938316a`. push는 하지 않았다. 그 뒤의 변경은 커밋 전이다.
-- 분류 기준의 정본은 [영상 대본 분류 매뉴얼](manual/transcript-manual.md)이다. 라우터 지시문은 여기서 만든다.
-- 1차 평가셋: 조정용 24, holdout 24. 라벨 48건 일치.
-- 강의 화면 [시안 1](mockups/README.md)은 확인받았다.
+- 서버, 라우터 3개, 한 번 더 읽기, 처리기 3개, 도구 3개, React 화면, 기록과 HTML 보고서가 있다.
+- 테스트: 파이썬 434개, 화면 69개. 모델을 부르지 않는다.
+- 실제로 불러 본 것: Decisions(`gpt-6-luna`), Claude CLI(`claude-sonnet-5-6`), OpenAI(`gpt-6.2-sol`, 다시 읽기만). **Gemini는 키가 없어 불러 보지 못했다.**
+- 라우터 첫 비교는 [평가 기록](12-evaluation-log.md). 평가셋이 Sonnet에 유리해 아직 라우터를 정하지 않았다.
+- push는 하지 않았다.
 
 ## 다음 할 일
-1. [병렬 개발](10-parallel-work.md)의 나누기를 확인받는다(Q-13).
-2. 묶음 0(약속 정하기)부터 시작한다.
-3. 라우터 3개를 조정용으로 비교한다.
+1. 실제 강의 대본을 붙여넣어 본다. 말끝 자르기와 시간을 본다(결과는 `result/`에만).
+2. 정리 결과 채점과 채점기 시험 12건([평가 계획](04-evaluation.md) 3~4절).
+3. 기준값 조정 → 목표 확정 → holdout 한 번 → `REPORT.md`.
+4. 2차 평가셋을 누가 쓸지(Q-14).
 
 ## 지킬 것
-- **`data/evalset/v1-holdout.jsonl`을 열지 않는다.** 라우터와 목표를 정한 뒤 한 번만 채점한다.
-- 평가셋의 문장을 매뉴얼의 예로 옮기지 않는다.
+- **`data/evalset/v1-holdout.jsonl`을 열지 않는다.** `scripts/evaluate.py --split holdout --open-holdout`은 한 번만 된다.
 - 실제 강의 대본은 `result/`에만 둔다.
 - eple의 Chrome을 열기 전에는 꼭 먼저 묻는다.
 
+## 알아 둘 것
+- 같은 대본도 실행마다 시간이 다르다. 데모 대본은 15~28초가 걸렸다. 대부분 Claude CLI를 기다리는 시간이다.
+- 데모 대본은 예시 영상의 실제 말이 아니다. 공개 데모를 만들 때는 남의 영상과 짝짓지 않는다.
+- 서버를 끌 때는 켠 창에서 Ctrl+C. 정리하는 중이면 끝날 때까지 기다릴 수 있다.
+
 ## 읽을 순서
-[개요](00-overview.md) → [매뉴얼](manual/transcript-manual.md) → [라우팅 기준](03-routing.md) → [평가 계획](04-evaluation.md) → [모델과 실행 옵션](09-models.md) → [결정 기록](decisions/README.md)
+[매뉴얼](manual/transcript-manual.md) → [라우팅 기준](03-routing.md) → [아키텍처](02-architecture.md) → [서버와 화면의 약속](11-api.md) → [평가 기록](12-evaluation-log.md)

@@ -98,3 +98,29 @@ def test_resolve_tool_without_upload_date():
 def test_bad_input(name, args):
     with pytest.raises(ValidationError):
         TOOLS[name].input_model(**args)
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("올해 12월 1일", date(2026, 12, 1)),
+    ("올해 3월 5일", date(2026, 3, 5)),
+    ("내년 3월 5일", date(2027, 3, 5)),
+    ("차주 금요일", date(2027, 1, 1)),
+    ("내주 금요일까지", date(2027, 1, 1)),
+    ("금요일 전날", date(2026, 12, 24)),
+    ("12월 31일 전날", date(2026, 12, 30)),
+    ("12월 31일 하루 전까지", date(2026, 12, 30)),
+    ("금요일 전까지", date(2026, 12, 25)),
+    ("내일 오후 6시 30분까지", date(2026, 12, 24)),
+    ("오늘 자정까지", date(2026, 12, 23)),
+    ("오늘 중으로", date(2026, 12, 23)),
+])
+def test_resolve_date_modifiers(text, expected):
+    assert resolve_date(text, date(2026, 12, 23)) == expected
+
+
+@pytest.mark.parametrize("text", [
+    "금요일 이틀 전", "금요일쯤", "금요일 이후", "금요일 전주", "금요일 다음 날", "내일 지나서",
+    "올해 금요일", "전날", "금요일 무렵", "12월 31일 일주일 전",
+])
+def test_resolve_date_unknown_modifier(text):
+    assert resolve_date(text, date(2026, 12, 23)) is None

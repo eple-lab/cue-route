@@ -19,6 +19,7 @@ from typing import TypedDict
 
 from langgraph.graph import END, START, StateGraph
 
+from cue_route.injection import looks_like_instruction
 from cue_route.models import (
     OUT_OF_SCOPE,
     REVIEW,
@@ -109,6 +110,7 @@ def build_gate_graph(config: AppConfig, recheck: Rechecker | None, route_only: b
             final = second.model_copy(update={
                 "segment_id": segment_id,
                 "rule": second.rule or first.rule,
+                "flagged": first.flagged,
                 "reason": _join(first, reason, second.reason),
             })
         return {"decision": final, "outcome": _outcome(final, still, True)}
@@ -189,8 +191,8 @@ def _classify(router: Router, items: list[RouterItem]) -> list[Decision]:
         raise
     except Exception:
         found = {}
-    return [found.get(i.segment.id) or Decision(segment_id=i.segment.id, router=router.name, error="missing")
-            for i in items]
+    return [(found.get(i.segment.id) or Decision(segment_id=i.segment.id, router=router.name, error="missing"))
+            .model_copy(update={"flagged": looks_like_instruction(i.segment.text)}) for i in items]
 
 
 def run_pipeline(segments: Sequence[Segment], *, config: AppConfig, router: Router, recheck: Rechecker | None,

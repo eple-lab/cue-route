@@ -5,17 +5,22 @@
  * 1. 할 일, 질문과 답, 개념 노트, 범위 밖, 정리 실패를 보여 준다.
  * 2. "왜 여기로 왔나요"에 범주, 확신도, 매뉴얼 번호, 원문, 부른 도구를 보인다.
  *
+ * 3. 정리 실패는 다시 시도, 할 일 체크는 기억, 시키는 말이 든 조각은 알린다.
+ *
  * 근거: docs/mockups/lecture-v1.html · D-0013
  *
  * 이력
  * 2026-12-23  eple-lab (Claude)  처음 작성
  */
+import { useState } from 'react'
 import type { ChecklistItem, Cue, Decision, Result } from '../api/types'
 import { OUT } from '../state/run'
-import { findTab, koreanDate, originalText, tint, toolText, type Tab } from '../state/view'
+import { load, save } from '../state/storage'
+import { findTab, FLAG_TEXT, koreanDate, originalText, tint, toolText, type Tab } from '../state/view'
 import { Tag, TimeChip } from './common'
 
 export interface CardContext {
+  runId: string
   tabs: Tab[]
   cues: Record<string, Cue[]>
   decisions: Record<string, Decision>
@@ -56,7 +61,26 @@ function dueText(item: ChecklistItem): string {
   return `${from}${koreanDate(item.due_date)} (영상 올린 날 기준)`
 }
 
-export function ResultCard({ result, now, ctx }: { result: Result; now: boolean; ctx: CardContext }) {
+export function FlagNotice({ result, ctx }: { result: Result; ctx: CardContext }) {
+  if (!result.segment_ids.some((id) => ctx.decisions[id]?.flagged)) return null
+  return <p className="warn">{FLAG_TEXT}</p>
+}
+
+function DoneBox({ id, task }: { id: string; task: string }) {
+  const key = `cue-route-done:${id}`
+  const [done, setDone] = useState(() => load(key) === '1')
+  return (
+    <input type="checkbox" aria-label={`${task} 끝냄`} checked={done}
+      onChange={(e) => {
+        setDone(e.target.checked)
+        save(key, e.target.checked ? '1' : '0')
+      }} />
+  )
+}
+
+interface CardProps { result: Result; now: boolean; frozen: boolean; ctx: CardContext; retry?: () => void }
+
+export function ResultCard({ result, now, frozen, ctx, retry }: CardProps) {
   const out = result.action === OUT
   const color = findTab(ctx.tabs, out ? OUT : result.route).color
   const chip = <TimeChip t={result.start} seek={ctx.seek} />
@@ -72,6 +96,7 @@ export function ResultCard({ result, now, ctx }: { result: Result; now: boolean;
           <h3>{result.status === 'failed' ? '이 부분은 정리하지 못했어요' : '정리하지 않은 부분이에요'}</h3>{chip}
         </div>
         <p className="quote">{originalText(result, ctx.cues)}</p>
+        {retry && <div className="pick"><button type="button" className="btn" disabled={frozen} onClick={retry}>다시 시도</button></div>}
       </>
     )
   } else if (output.kind === 'checklist') {
@@ -79,7 +104,7 @@ export function ResultCard({ result, now, ctx }: { result: Result; now: boolean;
       const tag = STATUS_TAG[item.status]
       return (
         <div className="check" key={i}>
-          <input type="checkbox" aria-label={`${item.task} 끝냄`} />
+          <DoneBox id={`${ctx.runId}:${result.group_id}:${i}`} task={item.task} />
           <div>
             <h3>{item.task}</h3>
             {dueText(item) && <p>{dueText(item)}</p>}
@@ -111,6 +136,7 @@ export function ResultCard({ result, now, ctx }: { result: Result; now: boolean;
   return (
     <article className={now ? 'card now' : 'card'} style={tint(color)}>
       {body}
+      <FlagNotice result={result} ctx={ctx} />
       {result.warnings.map((w, i) => <p className="warn" key={i}>주의: {w}</p>)}
       {!out && <Why result={result} ctx={ctx} />}
     </article>

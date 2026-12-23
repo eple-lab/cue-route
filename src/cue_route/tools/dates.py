@@ -53,11 +53,13 @@ _NTH = {"첫": 1, "첫째": 1, "첫번째": 1, "둘째": 2, "두번째": 2, "셋
         "넷째": 4, "네번째": 4, "다섯째": 5, "다섯번째": 5}
 _LEFT = r"(?<![가-힣\d])"
 
-# 계산에 쓰고 남은 글에 이런 말이 있으면, 뜻을 다 읽지 못한 것이므로 계산하지 않는다.
-_LEFTOVER = re.compile(
-    r"지난|저번|매주|매달|매월|매일|마다|마지막|격주|다음|담주|내년|작년|번째|[첫둘셋넷]째|이번|"
-    r"\d\s*(?:일|주|달|월)|[일이삼사오육칠팔구십]월|월(?!요)|말일|주말|요일"
-)
+# 날짜 말을 뺀 나머지가 여기 있는 말뿐일 때만 계산한다. 모르는 꾸밈말("이틀 전", "쯤", "이후")이 남으면 None.
+_MARK = "\x00"  # 계산에 쓴 자리
+_ALLOWED = re.compile(
+    r"(?:\x00|\s|[.,!~()·]|전까지|까지|부터|에서|에|은|는|도|의|요|이에요|예요|입니다|"
+    r"중으로|중에|중|안으로|안에|내로|마감|자정|정오|오전|오후|새벽|아침|점심|저녁|낮|밤|"
+    r"(?:\d{1,2}|열[한두]?|[한두세네]|다섯|여섯|일곱|여덟|아홉)\s*시(?:\s*(?:\d{1,2}\s*분|반))?)*")
+_DAY_BEFORE = re.compile(r"(?<=\x00)\s*(?:의\s*)?(?:전\s*날|하루\s*전)")
 
 
 def _number(word: str, month: bool = False) -> int | None:
@@ -82,8 +84,9 @@ def _shift_month(base: date, offset: int) -> tuple[int, int]:
 
 def _month_day(m: re.Match, base: date) -> date | None:
     month, day = _number(m["m"], month=True), _number(m["d"])
-    if m["y"]:
-        found = _safe_date(int(m["y"]), month, day)
+    if m["y"] or m["rel_year"]:
+        year = int(m["y"]) if m["y"] else base.year + (m["rel_year"] == "내년")
+        found = _safe_date(year, month, day)
     else:
         # 올린 날 이후 가장 가까운 해. 2월 29일은 몇 해 뒤일 수 있다.
         candidates = (_safe_date(base.year + i, month, day) for i in range(9))
@@ -117,7 +120,7 @@ def _month_offset(m: re.Match, base: date) -> date | None:
 
 
 def _week_day(m: re.Match, base: date) -> date:
-    offset = {"이번": 0, "다음": 1, "다다음": 2}[m["rel"]]
+    offset = {"이번": 0, "다음": 1, "다다음": 2}[m["rel"] or "다음"]
     monday = base - timedelta(days=base.weekday())
     return monday + timedelta(weeks=offset, days=_WEEKDAYS.index(m["w"]))
 
@@ -135,10 +138,10 @@ def _later(base: date, days: int | None) -> date | None:
 _PATTERNS = [
     (re.compile(_LEFT + rf"(?P<m>{_MONTH})\s*월\s*(?P<n>첫\s*번째|두\s*번째|세\s*번째|네\s*번째|다섯\s*번째|"
                 r"첫째|둘째|셋째|넷째|다섯째|첫)\s*주\s*(?P<w>[월화수목금토일])요일"), _nth_weekday),
-    (re.compile(_LEFT + rf"(?:(?P<y>\d{{4}})\s*년\s*)?(?P<m>{_MONTH})\s*월\s*(?P<d>{_NUM})\s*일"
+    (re.compile(_LEFT + rf"(?:(?:(?P<y>\d{{4}})\s*년|(?P<rel_year>올해|내년))\s*)?(?P<m>{_MONTH})\s*월\s*(?P<d>{_NUM})\s*일"
                 r"(?:\s*\(?(?P<w>[월화수목금토일])요일\)?)?"), _month_day),
     (re.compile(_LEFT + rf"(?P<rel>이번|다다음|다음|이)\s*달\s*(?:말일|말|(?P<d>{_NUM})\s*일)"), _month_offset),
-    (re.compile(_LEFT + r"(?P<rel>이번|다다음|다음)\s*주\s*(?P<w>[월화수목금토일])요일"), _week_day),
+    (re.compile(_LEFT + r"(?:(?P<rel>이번|다다음|다음)\s*주|차주|내주|담주)\s*(?P<w>[월화수목금토일])요일"), _week_day),
     (re.compile(r"(?<![가-힣])(?:이번\s*)?([월화수목금토일])요일"),
      lambda m, base: _later(base, (_WEEKDAYS.index(m[1]) - base.weekday()) % 7)),
     (re.compile(_LEFT + rf"({'|'.join(_DAY_WORDS)})\s*(?:뒤|후)"),
@@ -157,14 +160,16 @@ def resolve_date(text: str, base: date | None) -> date | None:
     """text에 든 날짜 표현 하나를 base 기준으로 계산한다. 알 수 없으면 None."""
     if base is None or not text or len(text) > 100:
         return None
-    rest = text
+    rest = text.replace(_MARK, "?")
     found: list[date | None] = []
     for pattern, compute in _PATTERNS:
         found += [compute(m, base) for m in pattern.finditer(rest)]
-        rest = pattern.sub(" / ", rest)
-    if _LEFTOVER.search(rest) or len(set(found)) != 1:
+        rest = pattern.sub(_MARK, rest)
+    rest, before = _DAY_BEFORE.subn("", rest)
+    if before > 1 or not _ALLOWED.fullmatch(rest) or len(set(found)) != 1:
         return None
-    return found[0]
+    day = found[0]
+    return _later(day, -before) if day else None
 
 
 class ResolveDateInput(BaseModel):

@@ -2,7 +2,7 @@
 
 | 번호 | 질문 | 추천 | 막고 있는 일 |
 | --- | --- | --- | --- |
-| Q-13 | 다섯 묶음으로 나눠 병렬로 개발할까? ([병렬 개발](10-parallel-work.md)) | 그렇게 | 본 구현 |
+| Q-14 | 2차 평가셋은 누가 쓸까? ([평가 기록](12-evaluation-log.md) 2절) | OpenAI 모델이 쓰고 eple이 갈린 것만 확인 | 라우터 최종 선택 |
 | Q-06 | 첫 범주 이름 "할 일·일정" | 그대로 두고 화면이 나오면 다시 | 없음 |
 | Q-07 | 유튜브 대본 창에서 마우스로 복사하면 어떤 모양인가? | eple이 한 번 붙여 보기 | 실제 대본 시험 |
 
@@ -16,6 +16,7 @@
 | Q-05 | 화면 도구 | React + FastAPI ([D-0010](decisions/0010-screen-stack.md)) |
 | Q-08 | 검토 대기 직전에 한 번 더 읽을까 | 그렇게 ([D-0012](decisions/0012-recheck-before-review.md)) |
 | Q-09 | 도구 범위 | 읽기 도구 3개 ([D-0013](decisions/0013-limited-tools.md)) |
+| Q-13 | 병렬로 개발할까 | 다섯 묶음으로 나눠 함 ([병렬 개발](10-parallel-work.md)) |
 | Q-12 | 자르는 방법 | 말끝에서 자르고 앞뒤 함께 보기 ([D-0018](decisions/0018-segment-by-ending.md)) |
 | Q-11 | "해 보세요"와 강의 운영 안내 | 둘 다 할 일·일정 ([D-0019](decisions/0019-transcript-manual.md)) |
 | Q-10 | 데모 | MVP는 로컬, 그 뒤 GitHub Pages에 결과만 ([D-0014](decisions/0014-demo-scope.md)) |

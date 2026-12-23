@@ -38,7 +38,7 @@ describe('reducer', () => {
     s = runReducer(s, { type: 'pick', groupId: 'g001', route: 'TASK' })
     expect(segmentRoutes(s).s001).toBe('TASK')
     expect(runReducer(s, { type: 'pickFailed', groupId: 'g001' }).picking).toEqual({})
-    s = feed(s, [{ type: 'result', result: result({ action: 'HANDLE', route: 'TASK' }) }])
+    s = feed(s, [{ type: 'result', result: result({ action: 'HANDLE', route: 'TASK', picked_by_human: true }) }])
     expect(s.picking).toEqual({})
   })
 
@@ -57,7 +57,7 @@ describe('넘기기 다시 계산', () => {
   const routes = [route('TASK', true), route('QNA')]
   const t = { threshold: 0.5, unclear_threshold: 0.5, joke_threshold: 0.5 }
   const d = (over: Partial<Decision>): Decision => ({
-    segment_id: 's001', route: 'QNA', confidence: 0.9, joke: 0, unclear: 0, refused: false,
+    segment_id: 's001', route: 'QNA', confidence: 0.9, joke: 0, unclear: 0, refused: false, flagged: false,
     reason: '', rule: null, router: 'rule', model: null, error: null, ...over,
   })
 

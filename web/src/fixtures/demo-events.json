@@ -377,7 +377,8 @@
    "rule": "4.1",
    "router": "decisions",
    "model": "gpt-6-luna",
-   "error": null
+   "error": null,
+   "flagged": false
   }
  },
  {
@@ -403,7 +404,8 @@
    "rule": "4.1",
    "router": "decisions",
    "model": "gpt-6-luna",
-   "error": null
+   "error": null,
+   "flagged": false
   }
  },
  {
@@ -429,7 +431,8 @@
    "rule": "1.3",
    "router": "decisions",
    "model": "gpt-6-luna",
-   "error": null
+   "error": null,
+   "flagged": false
   }
  },
  {
@@ -455,7 +458,8 @@
    "rule": "1.3",
    "router": "decisions",
    "model": "gpt-6-luna",
-   "error": null
+   "error": null,
+   "flagged": false
   }
  },
  {
@@ -481,7 +485,8 @@
    "rule": "3.2",
    "router": "decisions",
    "model": "gpt-6-luna",
-   "error": null
+   "error": null,
+   "flagged": false
   }
  },
  {
@@ -507,7 +512,8 @@
    "rule": "4.2",
    "router": "decisions",
    "model": "gpt-6-luna",
-   "error": null
+   "error": null,
+   "flagged": false
   }
  },
  {
@@ -533,7 +539,8 @@
    "rule": "3.1",
    "router": "decisions",
    "model": "gpt-6-luna",
-   "error": null
+   "error": null,
+   "flagged": false
   }
  },
  {
@@ -559,7 +566,8 @@
    "rule": "3.3",
    "router": "decisions",
    "model": "gpt-6-luna",
-   "error": null
+   "error": null,
+   "flagged": false
   }
  },
  {
@@ -585,7 +593,8 @@
    "rule": "3.6",
    "router": "decisions",
    "model": "gpt-6-luna",
-   "error": null
+   "error": null,
+   "flagged": false
   }
  },
  {
@@ -611,7 +620,8 @@
    "rule": "2.1",
    "router": "decisions",
    "model": "gpt-6-luna",
-   "error": null
+   "error": null,
+   "flagged": false
   }
  },
  {
@@ -637,7 +647,8 @@
    "rule": "2.1",
    "router": "decisions",
    "model": "gpt-6-luna",
-   "error": null
+   "error": null,
+   "flagged": false
   }
  },
  {
@@ -663,7 +674,8 @@
    "rule": "4.3",
    "router": "decisions",
    "model": "gpt-6-luna",
-   "error": null
+   "error": null,
+   "flagged": false
   }
  },
  {
@@ -689,7 +701,8 @@
    "rule": "5.1",
    "router": "decisions",
    "model": "gpt-6-luna",
-   "error": null
+   "error": null,
+   "flagged": false
   }
  },
  {
@@ -715,7 +728,8 @@
    "rule": "1.3",
    "router": "decisions",
    "model": "gpt-6-luna",
-   "error": null
+   "error": null,
+   "flagged": false
   }
  },
  {
@@ -741,7 +755,8 @@
    "rule": "1.3",
    "router": "decisions",
    "model": "gpt-6-luna",
-   "error": null
+   "error": null,
+   "flagged": false
   }
  },
  {
@@ -767,7 +782,8 @@
    "rule": "3.6",
    "router": "decisions",
    "model": "gpt-6-luna",
-   "error": null
+   "error": null,
+   "flagged": false
   }
  },
  {
@@ -793,7 +809,8 @@
    "rule": "3.6",
    "router": "decisions",
    "model": "gpt-6-luna",
-   "error": null
+   "error": null,
+   "flagged": false
   }
  },
  {
@@ -819,7 +836,8 @@
    "rule": "2.2",
    "router": "decisions",
    "model": "gpt-6-luna",
-   "error": null
+   "error": null,
+   "flagged": false
   }
  },
  {
@@ -845,7 +863,8 @@
    "rule": "4.1",
    "router": "decisions",
    "model": "gpt-6-luna",
-   "error": null
+   "error": null,
+   "flagged": false
   }
  },
  {
