@@ -17,7 +17,8 @@ from cue_route.ports import HandlerContext, HandlerResult, LLMError
 
 SYSTEM = """대본에서 질문과 그 답을 짝지으세요.
 - question: 물음을 짧게.
-- answer: 원문에 나온 답. 원문에 답이 없으면 비워 두세요(null). 아는 지식으로 채우지 마세요."""
+- answer: 원문에 나온 답. 원문에 답이 없으면 비워 두세요(null). 아는 지식으로 채우지 마세요.
+- 이 조각이 바로 앞의 물음에 답하는 말이면, 앞을 읽어 그 물음을 question에 적으세요. 이 조각이 답이 아니면 앞뒤의 물음을 가져오지 마세요."""
 
 
 class PairDraft(Draft):

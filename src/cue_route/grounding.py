@@ -43,6 +43,11 @@ _ONES = {"한": 1, "두": 2, "세": 3, "네": 4, "다섯": 5, "여섯": 6, "일�
 _NATIVE_RE = re.compile(
     rf"(?<![가-힣])(?:(?P<tens>{'|'.join(_TENS)})\s?(?P<ones>{'|'.join(_ONES)})?|(?P<one>{'|'.join(_ONES)}|첫))"
     r"\s*(?P<unit>번째|가지|시간|단계|개|번|명|시|달|살|배|권|장|칸|줄|마디)")
+# 자막은 띄어쓰기가 빠지기도 한다("데이터가네 개면"). 원문에서만 읽는다
+_GLUED = re.compile(
+    rf"(?<=[가이은는을를도만의에와과로])(?P<one>{'|'.join(_ONES)})\s+(?:번째|가지|시간|단계|개|번|명|달|살|배|권|장|칸|줄|마디)")
+_COUNT_WORDS = {"하나": 1, "둘": 2, "셋": 3, "넷": 4}
+_COUNTED = re.compile(r"(?<![가-힣])(하나|둘|셋|넷)(?=로|의|를|을|만|가|이|씩|밖)")  # "개수를 하나로". 원문에서만 읽는다
 _OPERATOR = r"(?:빼기|더하기|곱하기|나누기|마이너스|플러스)"
 _OPERAND = re.compile(  # "일 빼기 피"의 "일". 원문에서만 읽는다.
     rf"(?<![가-힣])([{_SINO}]+)(?=\s*{_OPERATOR})|{_OPERATOR}\s*([{_SINO}]+)(?![가-힣])")
@@ -99,6 +104,8 @@ def _numbers(text: str, lenient: bool) -> list[tuple[float, str]]:
         if lenient or (value >= 2 and m["unit"] != "가지"):
             found.append((float(value), m[0][:-len(m["unit"])].strip()))
     if lenient:
+        found += [(float(_ONES[m["one"]]), m["one"]) for m in _GLUED.finditer(rest)]
+        found += [(float(_COUNT_WORDS[m[1]]), m[1]) for m in _COUNTED.finditer(rest)]
         for m in _OPERAND.finditer(rest):
             value = sino_to_int(m[1] or m[2])
             if value is not None:

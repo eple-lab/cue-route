@@ -235,6 +235,7 @@ def test_only_the_chosen_route_reaches_the_model():
                 llm=llm, segments=[SEGMENT_FOR_ISOLATION], uploaded_on=None, today=date(2026, 12, 23), tools=tools[name]))
         system, user, _ = llm.asked[0]
         assert systems[name].strip()[:40] in system
+        assert "처음에 받은 조각만 정리하세요" in system
         for other, text in systems.items():
             if other != name:
                 assert text.strip()[:40] not in system + user

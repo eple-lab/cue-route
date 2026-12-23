@@ -10,6 +10,7 @@
 
 이력
 2026-12-23  eple-lab (Claude)  처음 작성
+2026-12-24  eple-lab (Claude)  앞뒤에서 읽은 질문을 이 조각의 결과로 적던 문제 — 정리할 범위를 밝힘
 """
 from __future__ import annotations
 
@@ -29,6 +30,11 @@ from cue_route.tools.transcript_tools import clock
 T = TypeVar("T", bound=BaseModel)
 MAX_TOOL_CALLS = 3
 UNAVAILABLE = "쓸 수 없는 도구예요."
+SCOPE = """
+[정리할 범위]
+- 처음에 받은 조각만 정리하세요. 더 읽은 앞뒤 대본은 뜻을 이해하는 데만 쓰고, 거기에만 있는 질문, 설명, 할 일을 결과에 넣지 마세요.
+- 이 조각이 무엇에 대한 말인지는 앞뒤를 보고 밝혀도 돼요.
+- 낱말은 되도록 원문에 나온 말을 그대로 쓰세요."""
 
 
 class Draft(BaseModel):
@@ -80,6 +86,7 @@ def run_with_tools(
 ) -> tuple[T, list[str]]:
     """(최종 답, 실행한 도구 이름). seen을 주면 도구로 읽은 대본을 담는다. LLMError는 그대로 올린다."""
     names = [n for n in ctx.tools if n in TOOLS]
+    system += SCOPE
     calls: list[str] = []
     if names:
         step_schema = create_model(
