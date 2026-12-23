@@ -210,6 +210,11 @@ def test_piece_of_another_number_is_not_in_source(source, due):
     ("12월 31일 하루 전에 내요", "12월 31일", date(2026, 12, 30)),
     ("내일 5시까지 내요", "내일", date(2026, 12, 24)),
     ("오늘 5일 치를 내요", "5일", None),
+    ("올해 시험 끝나고 발표가 사월 둘째 주 금요일이에요", "사월 둘째 주 금요일", None),
+    ("올해는 접수가 3월 5일까지예요", "3월 5일까지", date(2026, 3, 5)),
+    ("올해랑 내년 다 3월 5일이에요", "3월 5일", None),
+    ("올해는 끝났고요. 접수는 3월 5일이에요", "3월 5일", date(2027, 3, 5)),
+    ("올해는 월요일에 만나요", "월요일", date(2026, 12, 28)),
 ])
 def test_context_around_due_text(source, due, expected):
     llm = FakeLLM(tasks(("내기", due)))

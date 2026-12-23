@@ -76,7 +76,7 @@ describe('카드 스크롤', () => {
     expect(flashed()).toEqual(['줄 2'])
     expect(screen.getByRole('tab', { name: /개념 노트/ }).getAttribute('aria-selected')).toBe('true')
     tab(/질문과 답/)
-    expect(scrolls.at(-1)).toMatchObject({ top: 0 })
+    expect(scrolls.at(-1)).toMatchObject({ top: 0, behavior: 'instant' })
     expect(flashed()).toEqual(['줄 1'])
     expect(pageScrolls).toBe(0)
   })
@@ -122,5 +122,30 @@ describe('카드 스크롤', () => {
     expect([scrolls.length, pageScrolls]).toEqual([0, 0])
     tab(/질문과 답/)
     expect([scrolls.length, pageScrolls]).toEqual([0, 1])
+  })
+
+  it('탭을 바꾸면 곧바로, 그려지기 전에 그 카드에 있다', async () => {
+    await show()
+    act(() => player.onTime(200, false))
+    cue(2)
+    tab(/질문과 답/)
+    tab(/개념 노트/)
+    expect(scrolls.at(-1)).toMatchObject({ top: 100, behavior: 'instant' })
+    cue(0)
+    expect(scrolls.at(-1)).toMatchObject({ top: 0, behavior: 'smooth' })
+    expect(document.title).toBe('시험 강의 · cue-route')
+  })
+
+  it('시각을 옮긴 적이 없으면 탭마다 보던 자리를 기억한다', async () => {
+    const { container } = await show()
+    const list = container.querySelector('.cards')!
+    list.scrollTop = 70
+    tab(/질문과 답/)
+    expect(scrolls.at(-1)).toMatchObject({ top: 0 })
+    list.scrollTop = 30
+    tab(/개념 노트/)
+    expect(scrolls.at(-1)).toMatchObject({ top: 70, behavior: 'instant' })
+    tab(/질문과 답/)
+    expect(scrolls.at(-1)).toMatchObject({ top: 30 })
   })
 })

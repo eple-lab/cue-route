@@ -9,6 +9,7 @@
 
 이력
 2026-12-23  eple-lab (Claude)  처음 작성
+2026-12-23  eple-lab (Claude)  날짜와 떨어져 있는 "올해, 내년"을 함께 봄(holdout에서 찾음)
 """
 from __future__ import annotations
 
@@ -34,6 +35,8 @@ _AFTER = re.compile(
     r"^(?:까지|의)?(?:전날|하루전|다음날|이틀전|사흘전|일주일전|전주|전(?!까지)|이후|지나|뒤|후|쯤|무렵|경)")
 _RANGE = re.compile(r"(다다음주|다음주|이번주)[월화수목금토일]요일부터$")
 _EARLIER = re.compile(r"다음|지난|저번|차주|내주|담주|전주|이번|매주|격주|내년|작년|\d월")
+_YEAR = re.compile(r"올해|내년|작년")
+_MONTH = re.compile(r"(?:\d|[일이삼사오육유칠팔구십시])월(?!요일)")
 _NUMBER_WORD = "영공일이삼사오육칠팔구십백천유시"
 
 
@@ -76,6 +79,12 @@ def _due_date(due_text: str, places: list[tuple[str, str]], base: date | None) -
     for before, after in places:
         qualifier = _QUALIFIER.search(before)
         prefix = qualifier[0] if qualifier else ""
+        # "올해 발표가 사월 둘째 주 금요일"처럼 연도가 떨어져 있으면 붙여서 계산한다. 못 하면 날짜를 정하지 않는다.
+        years = set(_YEAR.findall(re.split(r"[.?!]", before)[-1]))
+        if not prefix and _MONTH.search(_squash(due_text)) and not _YEAR.search(due_text) and years:
+            if len(years) > 1:
+                return None
+            prefix = years.pop() + " "
         # 요일만 있는데 같은 문장 앞에 "다음 주" 같은 말이 있으면 어느 주인지 따져야 한다.
         if not prefix and "요일" in due_text and not _EARLIER.search(due_text):
             sentence = re.split(r"[.?!]", before)[-1]

@@ -3,8 +3,9 @@
  *
  * 하는 일
  * 1. 정리한 강의를 새것부터 보이고, 누르면 그 강의 화면으로 간다.
- * 2. 처음 5개만 보이고 더 보기. 6개 이상이면 제목이나 날짜로 찾는다.
- * 3. 유튜브 썸네일은 부르지 않는다(CSP와 개인정보).
+ * 2. 모두 보이고 칸 안에서 스크롤한다. 6개 이상이면 제목이나 날짜로 찾는다.
+ * 3. 정리하는 중인 강의가 있으면 5초마다 다시 읽는다.
+ * 4. 유튜브 썸네일은 부르지 않는다(CSP와 개인정보).
  *
  * 근거: docs/11-api.md · D-0015
  *
@@ -13,11 +14,11 @@
  */
 import { useEffect, useState } from 'react'
 import { getMeta, getRuns } from '../api/client'
-import type { RouteConfig, RunSummary } from '../api/types'
+import type { Meta, RouteConfig, RunSummary } from '../api/types'
 import { OUT, REVIEW } from '../state/run'
 import { findTab, makeTabs, tint, type Tab } from '../state/view'
 
-const FIRST = 5
+const REFRESH_MS = 5000
 const SEARCH_FROM = 6
 // 서버 설정을 못 읽었을 때 쓰는 이름
 const LABELS: Record<string, string> = { TASK: '할 일·일정', QNA: '질의응답', CONCEPT: '개념·이론' }
@@ -77,46 +78,61 @@ function Row({ run, nth, tabs }: { run: RunSummary; nth?: number; tabs: Tab[] })
 export function RunList() {
   const [data, setData] = useState<{ runs: RunSummary[]; tabs: Tab[] } | 'error' | null>(null)
   const [attempt, setAttempt] = useState(0)
-  const [all, setAll] = useState(false)
   const [query, setQuery] = useState('')
 
   useEffect(() => {
     let stopped = false
-    Promise.all([getRuns(), getMeta().catch(() => null)])
-      .then(([{ runs }, meta]) => {
+    let timer: number | undefined
+    let running = false
+    let meta: Promise<Meta | null> | undefined
+    const read = async () => {
+      try {
+        meta ??= getMeta().catch(() => null)
+        const [{ runs }, config] = await Promise.all([getRuns(), meta])
         if (!Array.isArray(runs)) throw new Error('shape')
-        if (!stopped) setData({ runs, tabs: makeTabs(meta?.routes ?? fallbackRoutes(runs)) })
-      })
-      .catch(() => { if (!stopped) setData('error') })
-    return () => { stopped = true }
+        if (stopped) return
+        running = runs.some((r) => r.status === 'running')
+        setData({ runs, tabs: makeTabs(config?.routes ?? fallbackRoutes(runs)) })
+      } catch {
+        if (stopped) return
+        // 다시 읽기에 실패하면 보던 목록을 두고 다음에 또 읽는다
+        if (!running) setData('error')
+      }
+      if (running) timer = window.setTimeout(read, REFRESH_MS)
+    }
+    void read()
+    return () => {
+      stopped = true
+      window.clearTimeout(timer)
+    }
   }, [attempt])
 
-  if (data === null || (data !== 'error' && !data.runs.length)) return null
-  if (data === 'error') {
-    return (
-      <section className="runs">
+  const runs = data && data !== 'error' ? data.runs : []
+  const nth = repeats(runs)
+  const word = query.trim().toLowerCase()
+  const found = runs.filter((r) => !word || `${r.title} ${when(r.started_at)}`.toLowerCase().includes(word))
+
+  let body
+  if (data === null) body = <p className="empty">불러오는 중이에요…</p>
+  else if (data === 'error') {
+    body = (
+      <div className="empty">
         <p className="err" role="alert">지난 강의를 불러오지 못했어요</p>
         <button type="button" className="btn" onClick={() => { setData(null); setAttempt((n) => n + 1) }}>다시 시도</button>
-      </section>
+      </div>
     )
-  }
+  } else if (!runs.length) body = <p className="empty">아직 정리한 강의가 없어요. 오른쪽에서 첫 강의를 등록해 보세요</p>
+  else if (!found.length) body = <p className="empty">찾는 강의가 없어요</p>
+  else body = <ul>{found.map((r) => <Row key={r.run_id} run={r} nth={nth[r.run_id]} tabs={data.tabs} />)}</ul>
 
-  const nth = repeats(data.runs)
-  const word = query.trim().toLowerCase()
-  const found = data.runs.filter((r) => !word || `${r.title} ${when(r.started_at)}`.toLowerCase().includes(word))
-  const shown = all ? found : found.slice(0, FIRST)
   return (
-    <section className="runs">
-      <h2>지난 강의</h2>
-      {data.runs.length >= SEARCH_FROM && (
+    <section className="past" aria-labelledby="past-title">
+      <h2 id="past-title">지난 강의 바로보기</h2>
+      {runs.length >= SEARCH_FROM && (
         <input type="search" value={query} onChange={(e) => setQuery(e.target.value)}
           aria-label="지난 강의 찾기" placeholder="제목이나 날짜로 찾기" />
       )}
-      <ul>{shown.map((r) => <Row key={r.run_id} run={r} nth={nth[r.run_id]} tabs={data.tabs} />)}</ul>
-      {!found.length && <p className="empty">찾는 강의가 없어요</p>}
-      {found.length > shown.length && (
-        <button type="button" className="btn" onClick={() => setAll(true)}>＋ {found.length - shown.length}개 더 보기</button>
-      )}
+      {body}
     </section>
   )
 }

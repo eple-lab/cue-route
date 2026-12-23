@@ -12,14 +12,14 @@
  * 이력
  * 2026-12-23  eple-lab (Claude)  처음 작성
  */
-import { useRef, useState, type ClipboardEvent, type ReactNode } from 'react'
+import { useRef, useState, type ClipboardEvent } from 'react'
 import { ApiFailure, createRun, getDemo } from '../api/client'
 import { parseBundle, type Bundle } from '../state/bundle'
 import { checkStart } from '../state/checkStart'
 
 const failText = (e: unknown) => (e instanceof ApiFailure ? e.message : '보내지 못했어요')
 
-export function StartForm({ onStarted, children }: { onStarted: (runId: string) => void; children?: ReactNode }) {
+export function StartForm({ onStarted }: { onStarted: (runId: string) => void }) {
   const [url, setUrl] = useState('')
   const [title, setTitle] = useState('')
   const [date, setDate] = useState('')
@@ -111,33 +111,30 @@ export function StartForm({ onStarted, children }: { onStarted: (runId: string) 
   }
 
   return (
-    <main className="start">
-      <form className="form" onSubmit={(e) => { e.preventDefault(); void start() }}>
-        <h1>강의 대본을 넣으면 개념, 질문, 할 일로 나눠 정리해요</h1>
-        <div className="two">
-          <label><b>유튜브 주소</b>
-            <input type="text" value={url} onChange={editSource(setUrl)} placeholder="https://www.youtube.com/watch?v=…" />
-          </label>
-          <label><b>영상 올린 날 <small>(선택)</small></b>
-            <input type="date" value={date} onChange={editOwn('date', setDate)} />
-          </label>
-        </div>
-        <label><b>강의 제목 <small>(선택)</small></b>
-          <input type="text" value={title} onChange={editOwn('title', setTitle)} maxLength={200} placeholder="예: 데이터 분석 기획 1강" />
+    <form className="form" onSubmit={(e) => { e.preventDefault(); void start() }}>
+      <p className="lead">강의 대본을 넣으면 개념, 질문, 할 일로 나눠 정리해요</p>
+      <div className="two">
+        <label><b>유튜브 주소</b>
+          <input type="text" value={url} onChange={editSource(setUrl)} placeholder="https://www.youtube.com/watch?v=…" />
         </label>
-        <label><b>대본</b>
-          <textarea value={text} onChange={typeText} onPaste={pasteText} placeholder={'0:03\n자 안녕하세요 오늘은…\n0:09\n…'} />
-          <small>유튜브 영상 설명에서 ‘스크립트 표시’를 누르고, 나온 글을 시간까지 모두 복사해 붙여넣으세요.
-            <br />확장 프로그램으로 담은 대본도 여기에 붙여넣으면 돼요.</small>
+        <label><b>영상 올린 날 <small>(선택)</small></b>
+          <input type="date" value={date} onChange={editOwn('date', setDate)} />
         </label>
-        <div className="foot">
-          <button type="submit" className="btn main" disabled={!check.ok || sending}>{sending ? '보내는 중…' : '정리 시작'}</button>
-          <button type="button" className="btn" onClick={fill} disabled={sending}>예시 대본 넣기</button>
-          <span role="status" className={failure || check.error ? 'err' : 'hint'}>{failure ?? notice ?? check.message}</span>
-        </div>
-        <p className="hint">대본은 분류와 정리를 위해 AI 서비스로 보내져요. 비공개 강의나 개인정보가 든 대본은 넣지 마세요.</p>
-      </form>
-      {children}
-    </main>
+      </div>
+      <label><b>강의 제목 <small>(선택)</small></b>
+        <input type="text" value={title} onChange={editOwn('title', setTitle)} maxLength={200} placeholder="예: 데이터 분석 기획 1강" />
+      </label>
+      <label className="grow"><b>대본</b>
+        <textarea value={text} onChange={typeText} onPaste={pasteText} placeholder={'0:03\n자 안녕하세요 오늘은…\n0:09\n…'} />
+        <small>유튜브 영상 설명에서 ‘스크립트 표시’를 누르고, 나온 글을 시간까지 모두 복사해 붙여넣으세요.
+          <br />확장 프로그램으로 담은 대본도 여기에 붙여넣으면 돼요.</small>
+      </label>
+      <div className="foot">
+        <button type="submit" className="btn main" disabled={!check.ok || sending}>{sending ? '보내는 중…' : '정리 시작'}</button>
+        <button type="button" className="btn" onClick={fill} disabled={sending}>예시 대본 넣기</button>
+        <span role="status" className={failure || check.error ? 'err' : 'hint'}>{failure ?? notice ?? check.message}</span>
+      </div>
+      <p className="hint">대본은 분류와 정리를 위해 AI 서비스로 보내져요. 비공개 강의나 개인정보가 든 대본은 넣지 마세요.</p>
+    </form>
   )
 }

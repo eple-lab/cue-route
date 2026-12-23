@@ -11,7 +11,7 @@
  * 이력
  * 2026-12-23  eple-lab (Claude)  처음 작성
  */
-import { useCallback, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import type { Source } from '../api/source'
 import { useYouTube } from '../player/useYouTube'
 import { gate, resultList, REVIEW, segmentAt, segmentCues, segmentRoutes, type RunState, type Started } from '../state/run'
@@ -34,6 +34,8 @@ interface Props { source: Source; runId: string; theme: Theme; onNew: () => void
 
 export function LectureView({ source, runId, theme, onNew, pollMs }: Props) {
   const { state, loadError, expired, pick } = useRun(source, runId, pollMs)
+  const name = state.started?.lecture.title ?? '강의'
+  useEffect(() => { document.title = `${name} · cue-route` }, [name])
   const fresh = (
     <button type="button" className="btn" onClick={onNew} disabled={source.frozen}
       title={source.frozen ? '미리 만들어 둔 결과예요' : undefined}>강의 목록</button>
@@ -121,10 +123,14 @@ function Lecture({ state, started, loadError, expired, pick, frozen, theme, fres
     seekPlayer(to)
     follow(to)
   }, [seekPlayer, follow])
+  // 시각을 옮긴 적이 없을 때 탭마다 보던 자리
+  const seen = useRef<Record<string, number>>({})
   const selectTab = (key: string) => {
     if (key === selected) return
+    seen.current[selected] = list.current?.scrollTop ?? 0
     setSelected(key)
-    scrollCards({ t: !moved.current && t < 1 ? null : t, tab: true })
+    const still = !moved.current && t < 1
+    scrollCards({ t: still ? null : t, tab: true, top: still ? seen.current[key] : undefined })
   }
   const reviews = counts[REVIEW] ?? 0
   const ctx: CardContext = { runId: started.run_id, tabs, cues, decisions: state.decisions, seek }
