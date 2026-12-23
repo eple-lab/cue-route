@@ -62,6 +62,9 @@ uv run cue-route serve        # http://127.0.0.1:8000
 ## 문서
 [전체 목차](docs/README.md) · [개요](docs/00-overview.md) · [아키텍처](docs/02-architecture.md) · [평가 계획](docs/04-evaluation.md) · [보안](docs/05-security.md) · [병렬 개발에서 배운 것](docs/10-parallel-work.md)
 
+## 대본 담기 확장 프로그램
+유튜브에서 단추를 한 번 눌러 대본, 주소, 제목, 올린 날을 담는 크롬 확장 프로그램이 [extension](extension/README.md)에 있습니다. 없어도 대본을 직접 복사해 쓸 수 있습니다.
+
 ## 데이터와 저작권
 저장소의 대본과 평가셋은 이 프로젝트를 위해 새로 쓴 글입니다. 실제 강의 대본은 저장소에 올리지 않습니다.
 

@@ -25,7 +25,7 @@
 | [0018](0018-segment-by-ending.md) | 말끝에서 자르고 앞뒤를 함께 본다 | 확정 |
 | [0019](0019-transcript-manual.md) | 분류 기준은 매뉴얼 한 곳에 두고 결정과 잇는다 | 확정 |
 | [0020](0020-parallel-development.md) | 약속을 먼저 정하고 하위 에이전트로 병렬 개발한다 | 확정 |
-| [0021](0021-transcript-extractor.md) | 붙여넣기를 먼저 고치고 확장 프로그램은 계획부터 | 순서 확정, 방법 확인 대기 |
+| [0021](0021-transcript-extractor.md) | 붙여넣기를 먼저 고치고 확장 프로그램은 유튜브부터 | 확정 |
 
 ## 관계
 ```mermaid

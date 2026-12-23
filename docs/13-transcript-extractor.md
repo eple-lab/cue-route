@@ -1,6 +1,6 @@
 # 대본 담기 확장 프로그램 계획
 
-상태: **계획. 만들지 않았다.** MVP 대상은 유튜브이고 비메오는 그다음이다. 결정: [D-0021](decisions/0021-transcript-extractor.md)
+상태: **1~3단계를 만들었다** ([extension/](../extension/README.md), 2026-12-23). 실제 유튜브 화면에서는 아직 확인하지 않았다. 비메오는 그다음이다. 결정: [D-0021](decisions/0021-transcript-extractor.md)
 
 ## 1. 왜 필요한가
 > eple: "대본을 카피했더니 화면하고 다른 형식으로 나와 ㅎㅎ. 자막/대본 추출 확장 프로그램(나중에 비메오 등도 고려)이 있어야 될 거 같아"
@@ -70,6 +70,7 @@ flowchart TB
 ## 6. 순서
 | 단계 | 할 일 | 다 됐다의 기준 |
 | --- | --- | --- |
+| | | *1과 3은 흉내 낸 페이지와 실제 cue-route 화면으로 확인함. 2의 기준은 eple의 크롬에서 확인해야 한다* |
 | 1 | cue-route가 위 JSON을 붙여넣기로 받기 | 네 칸이 한 번에 채워지고, 망가진 JSON은 쉬운 말로 알린다 |
 | 2 | 유튜브용 확장 프로그램 (`extension/`) | 예시 영상 두 개에서 줄 수가 대본 창과 같다 |
 | 3 | 대본 창이 닫혀 있거나 대본이 없는 영상 안내 | 두 경우의 안내가 다르다 |
@@ -78,6 +79,6 @@ flowchart TB
 
 ## 7. 위험
 - 유튜브가 페이지 모양을 바꾸면 읽지 못한다. 붙여넣기는 늘 남겨 둔다.
-- 권한 문서는 확인했지만(`activeTab`, `scripting`) 클립보드 쓰기 권한은 아직 문서로 확인하지 않았다.
+- 권한 문서는 확인했지만(`activeTab`, `scripting`) 단추를 눌러 뜨는 작은 창에서도 `activeTab`이 주어지는지는 문서에 분명히 적혀 있지 않다. `clipboardWrite`는 설치할 때 "복사하고 붙여넣는 데이터 수정" 경고가 뜰 수 있다.
 
-출처(2026-12-23): https://developer.chrome.com/docs/extensions/develop/concepts/activeTab , https://developer.chrome.com/docs/extensions/reference/api/scripting , https://www.youtube.com/t/terms , https://vimeo.com/terms
+출처(2026-12-23): https://developer.chrome.com/docs/extensions/develop/concepts/activeTab , https://developer.chrome.com/docs/extensions/reference/api/scripting , https://developer.chrome.com/docs/extensions/reference/permissions-list , https://www.youtube.com/t/terms , https://vimeo.com/terms
