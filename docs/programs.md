@@ -1,0 +1,14 @@
+# 프로그램 목록
+
+| 이름 | 하는 일 | 상태 | 실행 |
+| --- | --- | --- | --- |
+| `poc/poc01_claude_cli_router.py` | 조각을 하나씩 분류 | PoC | `uv run --no-project python -I poc/poc01_claude_cli_router.py sonnet <결과.json>` |
+| `poc/poc02_claude_cli_batch.py` | 조각을 묶어 분류 | PoC | `uv run --no-project python poc/poc02_claude_cli_batch.py sonnet <결과.json>` |
+| `poc/poc03_player_sync.html` | 영상과 대본 맞추기 | PoC | `poc` 폴더에서 로컬 서버를 켜고 브라우저로 연다 |
+| `poc/poc04_transcript_merge.py` | 대본 읽기와 합치기 | PoC | `uv run --no-project python -I poc/poc04_transcript_merge.py` |
+| `poc/poc05_dynamic_graph.py` | 설정으로 그래프 만들기 | PoC | `uv run --no-project --with langgraph==1.3.5 python -I poc/poc05_dynamic_graph.py` |
+| `poc/poc05_routes.toml` | PoC-05 설정 예시 | PoC | |
+
+PoC-01과 02는 Claude 사용량을 쓴다. 03은 유튜브에 접속한다. 04와 05는 밖으로 보내는 것이 없다.
+
+로컬 서버: `uv run --no-project python -I -m http.server 8765 --bind 127.0.0.1`

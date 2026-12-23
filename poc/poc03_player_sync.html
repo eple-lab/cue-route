@@ -1,0 +1,67 @@
+<!doctype html>
+<!--
+PoC-03: 유튜브 영상과 대본을 맞춰 보여 줄 수 있는지 본다.
+하는 일: 재생 시점의 줄 강조, 줄을 누르면 그 시점으로 이동, 멈춘 시점 앞뒤 대본 뽑기.
+대본은 지어낸 글이다. 영상의 실제 대본이 아니다.
+근거: docs/poc/03-player-sync.md
+이력: 2026-12-23 eple-lab (Claude) 처음 작성
+-->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>PoC-03 영상과 대본 맞추기</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:16px;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px}
+#frame{aspect-ratio:16/9}#frame iframe{width:100%;height:100%}
+#lines{max-height:60vh;overflow:auto;padding:0;margin:0;list-style:none;position:relative}
+#lines button{width:100%;text-align:left;padding:8px;border:0;background:none;font:inherit;cursor:pointer}
+#lines button[aria-current=true]{background:#dcecff;font-weight:600}
+@media(max-width:700px){body{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<main><div id="frame"><div id="player"></div></div>
+<p id="status" role="status">플레이어를 불러오는 중</p>
+<button id="ask">멈추고 이 부분 질문하기</button><pre id="context" style="white-space:pre-wrap"></pre></main>
+<ol id="lines"></ol>
+<script>
+const id = new URLSearchParams(location.search).get("v") || "n1QoPopxZoM";
+const CUES = Array.from({length: 40}, (_, i) => ({t: i * 8, text: `지어낸 대본 ${i + 1}번째 줄`}));
+const $ = s => document.getElementById(s);
+const ERRORS = {2: "영상 주소가 잘못됐어요", 5: "이 영상은 재생할 수 없어요", 100: "없거나 비공개인 영상이에요",
+  101: "이 영상은 여기서 재생할 수 없어요", 150: "이 영상은 여기서 재생할 수 없어요", 153: "페이지 주소 정보가 없어 재생할 수 없어요"};
+let player, active = -1, ready = false;
+CUES.forEach((c, i) => {
+  const li = document.createElement("li"), b = document.createElement("button");
+  b.textContent = `${Math.floor(c.t / 60)}:${String(c.t % 60).padStart(2, "0")}  ${c.text}`;
+  b.onclick = () => { if (ready) { player.seekTo(c.t, true); show(i); } };
+  li.append(b); $("lines").append(li);
+});
+function indexAt(t) { let a = -1; CUES.forEach((c, i) => { if (c.t <= t) a = i; }); return a; }
+function show(i) {
+  if (i === active) return;
+  active = i;
+  [...$("lines").children].forEach((li, n) => li.firstChild.setAttribute("aria-current", String(n === i)));
+  const li = $("lines").children[i];
+  if (li) $("lines").scrollTo({top: li.offsetTop - 80});
+}
+$("ask").onclick = () => {
+  if (!ready) return;
+  player.pauseVideo();
+  const t = player.getCurrentTime();
+  $("context").textContent = `${t.toFixed(1)}초 앞뒤 20초\n` + CUES.filter(c => Math.abs(c.t - t) <= 20).map(c => c.text).join("\n");
+};
+window.onYouTubeIframeAPIReady = () => {
+  player = new YT.Player("player", {videoId: id, playerVars: {origin: location.origin, playsinline: 1}, events: {
+    onReady: () => { ready = true; $("status").textContent = "준비됨"; setInterval(() => show(indexAt(player.getCurrentTime())), 250); },
+    onStateChange: e => { $("status").textContent = `상태 ${e.data}`; },
+    onError: e => { $("status").textContent = `오류 ${e.data}: ${ERRORS[e.data] || "알 수 없는 오류예요"}`; },
+  }});
+};
+if (/^[\w-]{11}$/.test(id)) {
+  const s = document.createElement("script"); s.src = "https://www.youtube.com/iframe_api"; document.head.append(s);
+} else $("status").textContent = "영상 주소가 잘못됐어요";
+</script>
+</body>
+</html>

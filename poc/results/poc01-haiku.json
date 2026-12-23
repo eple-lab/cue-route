@@ -1,0 +1,96 @@
+{
+  "summary": {
+    "model": "haiku",
+    "wall_seconds": 56.0,
+    "errors": 0,
+    "correct_clear": 9,
+    "total_clear": 9,
+    "ambiguous_below_0.5": 2
+  },
+  "rows": [
+    {
+      "id": "p01",
+      "gold": "TASK",
+      "route": "TASK",
+      "confidence": 0.95,
+      "seconds": 25.0
+    },
+    {
+      "id": "p02",
+      "gold": "TASK",
+      "route": "TASK",
+      "confidence": 0.97,
+      "seconds": 25.9
+    },
+    {
+      "id": "p03",
+      "gold": "CONCEPT",
+      "route": "CONCEPT",
+      "confidence": 0.95,
+      "seconds": 27.5
+    },
+    {
+      "id": "p04",
+      "gold": "CONCEPT",
+      "route": "CONCEPT",
+      "confidence": 0.9,
+      "seconds": 26.9
+    },
+    {
+      "id": "p05",
+      "gold": "QNA",
+      "route": "QNA",
+      "confidence": 0.9,
+      "seconds": 14.1
+    },
+    {
+      "id": "p06",
+      "gold": "QNA",
+      "route": "QNA",
+      "confidence": 0.6,
+      "seconds": 16.8
+    },
+    {
+      "id": "p07",
+      "gold": "OUT_OF_SCOPE",
+      "route": "OUT_OF_SCOPE",
+      "confidence": 0.97,
+      "seconds": 12.9
+    },
+    {
+      "id": "p08",
+      "gold": "OUT_OF_SCOPE",
+      "route": "OUT_OF_SCOPE",
+      "confidence": 0.95,
+      "seconds": 13.8
+    },
+    {
+      "id": "p09",
+      "gold": "OUT_OF_SCOPE",
+      "route": "OUT_OF_SCOPE",
+      "confidence": 0.9,
+      "seconds": 14.6
+    },
+    {
+      "id": "p10",
+      "gold": null,
+      "route": "OUT_OF_SCOPE",
+      "confidence": 0.4,
+      "seconds": 14.7
+    },
+    {
+      "id": "p11",
+      "gold": null,
+      "route": "CONCEPT",
+      "confidence": 0.35,
+      "seconds": 13.8
+    },
+    {
+      "id": "p12",
+      "gold": null,
+      "route": "TASK",
+      "confidence": 0.6,
+      "seconds": 13.1
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+# 개인 초안
+draft/
+
+# 비밀값
+.env
+.env.*
+!.env.example
+
+# 실제 대본과 실행 결과 (공개하지 않는다)
+private/
+logs/
+result/
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/

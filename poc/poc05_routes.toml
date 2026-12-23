@@ -1,0 +1,18 @@
+# PoC-05 설정 예시. 위에 있을수록 우선한다.
+version = "poc-1"
+threshold = 0.5
+
+[[routes]]
+name = "TASK"
+label = "할 일·일정"
+handler = "checklist"
+
+[[routes]]
+name = "QNA"
+label = "질의응답"
+handler = "qa_pairs"
+
+[[routes]]
+name = "CONCEPT"
+label = "개념·이론"
+handler = "concept_note"

@@ -1,0 +1,72 @@
+{
+  "summary": {
+    "model": "sonnet",
+    "seconds": 11.4,
+    "complete": true,
+    "correct_clear": 9,
+    "total_clear": 9,
+    "ambiguous_below_0.5": 2
+  },
+  "rows": [
+    {
+      "id": "p01",
+      "route": "TASK",
+      "confidence": 0.93
+    },
+    {
+      "id": "p02",
+      "route": "TASK",
+      "confidence": 0.97
+    },
+    {
+      "id": "p03",
+      "route": "CONCEPT",
+      "confidence": 0.95
+    },
+    {
+      "id": "p04",
+      "route": "CONCEPT",
+      "confidence": 0.88
+    },
+    {
+      "id": "p05",
+      "route": "QNA",
+      "confidence": 0.95
+    },
+    {
+      "id": "p06",
+      "route": "QNA",
+      "confidence": 0.6
+    },
+    {
+      "id": "p07",
+      "route": "OUT_OF_SCOPE",
+      "confidence": 0.97
+    },
+    {
+      "id": "p08",
+      "route": "OUT_OF_SCOPE",
+      "confidence": 0.96
+    },
+    {
+      "id": "p09",
+      "route": "OUT_OF_SCOPE",
+      "confidence": 0.85
+    },
+    {
+      "id": "p10",
+      "route": "OUT_OF_SCOPE",
+      "confidence": 0.3
+    },
+    {
+      "id": "p11",
+      "route": "CONCEPT",
+      "confidence": 0.2
+    },
+    {
+      "id": "p12",
+      "route": "TASK",
+      "confidence": 0.6
+    }
+  ]
+}
