@@ -32,7 +32,7 @@ const events: RunEvent[] = [
   } })),
   { type: 'run_finished', seconds: 1, counts: {} },
 ]
-const source: Source = { frozen: false, pick: async () => ({}), events: async (_id, after) => ({ events: events.slice(after), next: events.length, done: true }) }
+const source: Source = { demo: false, pick: async () => ({}), events: async (_id, after) => ({ events: events.slice(after), next: events.length, done: true }) }
 
 let scrolls: ScrollToOptions[] = []
 let pageScrolls = 0

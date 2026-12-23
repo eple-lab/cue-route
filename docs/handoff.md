@@ -1,18 +1,19 @@
 # 이어받기 노트
 
-기준: 2026-12-23. **본 구현이 데모 대본으로 처음부터 끝까지 돌고, [보고서](../REPORT.md)를 썼다.** **MVP가 끝났다.** holdout에서 세 목표를 넘었다([평가 기록](12-evaluation-log.md) 9절).
+기준: 2026-12-24. **본 구현이 데모 대본으로 처음부터 끝까지 돌고, [보고서](../REPORT.md)를 썼다.** **MVP가 끝났다.** holdout에서 세 목표를 넘었다([평가 기록](12-evaluation-log.md) 9절).
 
 ## 지금 상태
 - 서버, 라우터 3개, 한 번 더 읽기, 처리기 3개, 도구 3개, React 화면, 기록과 HTML 보고서가 있다.
-- 테스트: 파이썬 486개, 화면 152개, 확장 프로그램 14개. 모델을 부르지 않는다.
+- 테스트: 파이썬 491개, 화면 165개, 확장 프로그램 14개. 모델을 부르지 않는다.
 - 실제로 불러 본 것: Decisions(`gpt-6-luna`), Claude CLI(`claude-sonnet-5-6`), OpenAI(`gpt-6.2-sol`, 다시 읽기만). **Gemini는 키가 없어 불러 보지 못했다.**
 - 기본 라우터는 Decisions([D-0023](decisions/0023-router-and-goals.md)).
-- push는 하지 않았다.
+- 분류 기준은 매뉴얼 판 3([D-0024](decisions/0024-questions-and-emphasis.md)). 보고서의 holdout 점수는 판 2의 값이다.
+- 공개 데모는 로컬에서 확인했고, **GitHub Pages는 아직 켜지 않았다.** 켜기 전에 push하면 배포 작업이 실패로 끝난다.
 
 ## 다음 할 일
-1. 매뉴얼 3.4(Q-21)를 정하고, 바꾸면 판 3으로 올린다.
-2. 공개 데모: 녹화한 결과를 GitHub Pages에([D-0014](decisions/0014-demo-scope.md)). 남의 영상과 데모 대본을 짝짓지 않는다.
-3. 비메오 조사([계획](13-transcript-extractor.md)).
+1. 2차 평가셋의 갈린 4건(Q-22)을 eple이 정한다.
+2. 공개 데모: eple 확인을 받고 GitHub Pages를 켠 뒤, 열린 페이지를 보고 README와 보고서에 주소를 넣는다([D-0014](decisions/0014-demo-scope.md)).
+3. 비메오 조사, 짬 날 때([계획](13-transcript-extractor.md)).
 4. 3차 평가셋: 실제 강의에서 나온 모양으로.
 
 ## 지킬 것

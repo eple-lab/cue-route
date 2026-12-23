@@ -16,12 +16,11 @@ interface Props {
   result: Result
   reason: HandoffReason | null | undefined
   now: boolean
-  frozen: boolean
   ctx: CardContext
   pick: (route: string) => void
 }
 
-export function ReviewCard({ result, reason, now, frozen, ctx, pick }: Props) {
+export function ReviewCard({ result, reason, now, ctx, pick }: Props) {
   const choices = ctx.tabs.filter((t) => t.key !== REVIEW)
   return (
     <article className={now ? 'card now' : 'card'} style={tint(findTab(ctx.tabs, REVIEW).color)}>
@@ -33,12 +32,11 @@ export function ReviewCard({ result, reason, now, frozen, ctx, pick }: Props) {
       <FlagNotice result={result} ctx={ctx} />
       <div className="pick" role="group" aria-label="보낼 곳 고르기">
         {choices.map((t) => (
-          <button key={t.key} type="button" className="btn" style={tint(t.color)} disabled={frozen} onClick={() => pick(t.key)}>
+          <button key={t.key} type="button" className="btn" style={tint(t.color)} onClick={() => pick(t.key)}>
             {t.key === OUT ? '범위 밖' : t.label}
           </button>
         ))}
       </div>
-      {frozen && <p className="hint">미리 만들어 둔 결과예요</p>}
       <Why result={result} ctx={ctx} />
     </article>
   )

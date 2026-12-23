@@ -32,7 +32,8 @@ describe('지난 강의', () => {
     ] }))
     render(<App />)
     expect(await screen.findByRole('heading', { name: '지난 강의 바로보기' })).toBeTruthy()
-    const [first, second, third] = links()
+    // 제목은 목록보다 먼저 나온다. 목록까지 기다리지 않으면 느린 PC에서 떨어진다
+    const [first, second, third] = await screen.findAllByRole('link')
     expect(first.getAttribute('href')).toBe('#/lectures/r3')
     for (const text of ['강의 3', '같은 영상 2번째', '12월 23일 19:26', '79분', '정리하는 중', '개념·이론 4', '검토 대기 2'])
       expect(first.textContent).toContain(text)
@@ -128,7 +129,7 @@ describe('지난 강의', () => {
 
   it('?demo에서는 부르지 않는다', async () => {
     const mock = serve(() => reply({ runs: [run(1)] }))
-    window.history.replaceState(null, '', '/?demo')
+    window.history.replaceState(null, '', '/?demo#/lectures/demo')
     render(<App />)
     await screen.findByRole('button', { name: '강의 목록' })
     expect(mock).not.toHaveBeenCalled()

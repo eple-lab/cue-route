@@ -6,6 +6,7 @@
  * 2. 모두 보이고 칸 안에서 스크롤한다. 6개 이상이면 제목이나 날짜로 찾는다.
  * 3. 정리하는 중인 강의가 있으면 5초마다 다시 읽는다.
  * 4. 유튜브 썸네일은 부르지 않는다(CSP와 개인정보).
+ * 5. 공개 데모에서는 녹화한 두 줄을 읽는다.
  *
  * 근거: docs/11-api.md · D-0015
  *
@@ -14,6 +15,7 @@
  */
 import { useEffect, useState } from 'react'
 import { getMeta, getRuns } from '../api/client'
+import { demoMeta, demoRuns } from '../api/source'
 import type { Meta, RouteConfig, RunSummary } from '../api/types'
 import { OUT, REVIEW } from '../state/run'
 import { findTab, makeTabs, tint, type Tab } from '../state/view'
@@ -47,7 +49,7 @@ function fallbackRoutes(runs: RunSummary[]): RouteConfig[] {
   return [...names].map((name) => ({ name, label: LABELS[name] ?? name, description: '', handler: '', tools: [], guard_joke: false }))
 }
 
-function Row({ run, nth, tabs }: { run: RunSummary; nth?: number; tabs: Tab[] }) {
+function Row({ run, nth, tabs, demo }: { run: RunSummary; nth?: number; tabs: Tab[]; demo: boolean }) {
   const counts = run.counts ?? {}
   const known = tabs.map((t) => t.key).filter((k) => counts[k] > 0)
   const others = Object.keys(counts).filter((k) => counts[k] > 0 && !known.includes(k))
@@ -66,6 +68,7 @@ function Row({ run, nth, tabs }: { run: RunSummary; nth?: number; tabs: Tab[] })
               </span>
             )
           })}
+          {demo && !run.route_only && <span className="flag">정리한 결과</span>}
           {run.status === 'running' && <span className="flag">정리하는 중</span>}
           {run.status === 'failed' && <span className="flag bad">끝내지 못함</span>}
           {run.route_only && <span className="flag">라우팅만 확인</span>}
@@ -75,7 +78,7 @@ function Row({ run, nth, tabs }: { run: RunSummary; nth?: number; tabs: Tab[] })
   )
 }
 
-export function RunList() {
+export function RunList({ demo = false }: { demo?: boolean }) {
   const [data, setData] = useState<{ runs: RunSummary[]; tabs: Tab[] } | 'error' | null>(null)
   const [attempt, setAttempt] = useState(0)
   const [query, setQuery] = useState('')
@@ -84,11 +87,11 @@ export function RunList() {
     let stopped = false
     let timer: number | undefined
     let running = false
-    let meta: Promise<Meta | null> | undefined
+    let meta: Promise<Pick<Meta, 'routes'> | null> | undefined
     const read = async () => {
       try {
-        meta ??= getMeta().catch(() => null)
-        const [{ runs }, config] = await Promise.all([getRuns(), meta])
+        meta ??= (demo ? demoMeta() : getMeta()).catch(() => null)
+        const [{ runs }, config] = await Promise.all([demo ? demoRuns() : getRuns(), meta])
         if (!Array.isArray(runs)) throw new Error('shape')
         if (stopped) return
         running = runs.some((r) => r.status === 'running')
@@ -105,7 +108,7 @@ export function RunList() {
       stopped = true
       window.clearTimeout(timer)
     }
-  }, [attempt])
+  }, [attempt, demo])
 
   const runs = data && data !== 'error' ? data.runs : []
   const nth = repeats(runs)
@@ -123,7 +126,7 @@ export function RunList() {
     )
   } else if (!runs.length) body = <p className="empty">아직 정리한 강의가 없어요. 오른쪽에서 첫 강의를 등록해 보세요</p>
   else if (!found.length) body = <p className="empty">찾는 강의가 없어요</p>
-  else body = <ul>{found.map((r) => <Row key={r.run_id} run={r} nth={nth[r.run_id]} tabs={data.tabs} />)}</ul>
+  else body = <ul>{found.map((r) => <Row key={r.run_id} run={r} nth={nth[r.run_id]} tabs={data.tabs} demo={demo} />)}</ul>
 
   return (
     <section className="past" aria-labelledby="past-title">

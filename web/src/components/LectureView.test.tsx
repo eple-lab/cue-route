@@ -2,7 +2,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ApiFailure } from '../api/client'
-import { demoSource, type Source } from '../api/source'
+import { createDemoSource, type Source } from '../api/source'
 import type { Result, RunEvent } from '../api/types'
 import { LectureView } from './LectureView'
 
@@ -46,14 +46,14 @@ const review: RunEvent[] = [
 function fake(events: RunEvent[], pick: Source['pick'] = async () => ({})) {
   const log = [...events]
   const source: Source = {
-    frozen: false,
+    demo: false,
     events: async (_id, after) => ({ events: log.slice(after), next: log.length, done: true }),
     pick,
   }
   return { log, source }
 }
 const show = (source: Source) =>
-  render(<LectureView source={source} runId="r1" pollMs={5} onNew={() => {}} theme={{ theme: 'dark', toggle: () => {} }} />)
+  render(<LectureView source={source} runId={source.demo ? 'demo' : 'r1'} pollMs={5} onNew={() => {}} theme={{ theme: 'dark', toggle: () => {} }} />)
 const tab = (name: RegExp) => screen.getByRole('tab', { name })
 
 describe('카드', () => {
@@ -169,17 +169,15 @@ describe('그 밖의 화면', () => {
     expect(screen.getByText('둘째 줄')).toBeTruthy()
   })
 
-  it('데모: 파일로 그리고, 고르기와 새 강의는 막는다', async () => {
-    show(demoSource)
-    await screen.findByText('데이터 분석 기획 1강')
-    expect(screen.getByText(/미리 만들어 둔 결과예요/)).toBeTruthy()
-    expect((screen.getByRole('button', { name: '강의 목록' }) as HTMLButtonElement).disabled).toBe(true)
-    fireEvent.click(tab(/검토 대기/))
-    for (const b of screen.getAllByRole('button', { name: '질의응답' })) expect((b as HTMLButtonElement).disabled).toBe(true)
+  it('데모: 파일로 그리고, 고를 수 있고 꼬리표를 붙인다', async () => {
+    show(createDemoSource())
+    fireEvent.click(await screen.findByRole('tab', { name: /검토 대기/ }))
+    expect(screen.getByText('공개 데모')).toBeTruthy()
+    for (const b of screen.getAllByRole('button', { name: '질의응답' })) expect((b as HTMLButtonElement).disabled).toBe(false)
   })
 
   it('없는 실행이면 서버의 말을 보인다', async () => {
-    const source: Source = { frozen: false, pick: async () => ({}), events: async () => { throw new ApiFailure('not_found', '없는 실행이에요') } }
+    const source: Source = { demo: false, pick: async () => ({}), events: async () => { throw new ApiFailure('not_found', '없는 실행이에요') } }
     show(source)
     expect((await screen.findByRole('alert')).textContent).toBe('없는 실행이에요')
   })
@@ -193,7 +191,7 @@ describe('독립 검토에서 나온 것', () => {
   it('정리 중에 고른 묶음은 run_failed 뒤에 온 결과도 받는다', async () => {
     const log = review.slice(0, 3)
     let done = false
-    const source: Source = { frozen: false, pick: async () => ({}), events: async (_id, after) => ({ events: log.slice(after), next: log.length, done }) }
+    const source: Source = { demo: false, pick: async () => ({}), events: async (_id, after) => ({ events: log.slice(after), next: log.length, done }) }
     show(source)
     await screen.findByText('시험 강의')
     fireEvent.click(tab(/검토 대기/))

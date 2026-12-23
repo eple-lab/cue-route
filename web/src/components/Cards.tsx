@@ -81,9 +81,9 @@ function DoneBox({ id, task }: { id: string; task: string }) {
   )
 }
 
-interface CardProps { result: Result; now: boolean; frozen: boolean; ctx: CardContext; retry?: () => void }
+interface CardProps { result: Result; now: boolean; ctx: CardContext; retry?: () => void }
 
-export function ResultCard({ result, now, frozen, ctx, retry }: CardProps) {
+export function ResultCard({ result, now, ctx, retry }: CardProps) {
   const out = result.action === OUT
   const color = findTab(ctx.tabs, out ? OUT : result.route).color
   const chip = <TimeChip t={result.start} seek={ctx.seek} />
@@ -99,7 +99,7 @@ export function ResultCard({ result, now, frozen, ctx, retry }: CardProps) {
           <h3>{result.status === 'failed' ? '이 부분은 정리하지 못했어요' : '정리하지 않은 부분이에요'}</h3>{chip}
         </div>
         <p className="quote">{originalText(result, ctx.cues)}</p>
-        {retry && <div className="pick"><button type="button" className="btn" disabled={frozen} onClick={retry}>다시 시도</button></div>}
+        {retry && <div className="pick"><button type="button" className="btn" onClick={retry}>다시 시도</button></div>}
       </>
     )
   } else if (output.kind === 'checklist') {

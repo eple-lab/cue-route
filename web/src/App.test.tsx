@@ -27,7 +27,7 @@ describe('App', () => {
 
   it('?demo: 서버 없이 그리고, 폭 손잡이는 28~68 안에서 2씩 움직인다', async () => {
     const fetchMock = vi.spyOn(globalThis, 'fetch')
-    window.history.replaceState(null, '', '/?demo')
+    window.history.replaceState(null, '', '/?demo#/lectures/demo')
     render(<App />)
     const grip = await screen.findByRole('separator', { name: '영상과 정리의 폭' })
     const key = (k: string, times = 1) => act(() => { for (let i = 0; i < times; i++) fireEvent.keyDown(grip, { key: k }) })

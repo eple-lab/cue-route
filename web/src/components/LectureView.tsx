@@ -5,6 +5,7 @@
  * 1. 사건을 받아 영상, 띠, 대본, 정리 카드를 그린다.
  * 2. 검토 대기 고르기와 라우팅만 확인 화면을 다룬다.
  * 3. 누른 시각이나 바꾼 탭에 맞는 카드로 목록을 옮긴다.
+ * 4. 영상 번호가 비어 있으면 유튜브 대신 가짜 시계를 쓴다.
  *
  * 근거: docs/mockups/lecture-v1.html · D-0017
  *
@@ -13,12 +14,14 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import type { Source } from '../api/source'
+import { useClock } from '../player/useClock'
 import { useYouTube } from '../player/useYouTube'
 import { gate, resultList, REVIEW, segmentAt, segmentCues, segmentRoutes, type RunState, type Started } from '../state/run'
 import { findTab, makeTabs, tint } from '../state/view'
 import { useSplit, WIDTH } from '../state/useSplit'
 import { useRun } from '../state/useRun'
 import { ResultCard, type CardContext } from './Cards'
+import { ClockPlayer } from './ClockPlayer'
 import { Header, type Theme } from './Header'
 import { LeftPane } from './LeftPane'
 import { Player } from './Player'
@@ -37,14 +40,13 @@ export function LectureView({ source, runId, theme, onNew, pollMs }: Props) {
   const name = state.started?.lecture.title ?? '강의'
   useEffect(() => { document.title = `${name} · cue-route` }, [name])
   const fresh = (
-    <button type="button" className="btn" onClick={onNew} disabled={source.frozen}
-      title={source.frozen ? '미리 만들어 둔 결과예요' : undefined}>강의 목록</button>
+    <button type="button" className="btn" onClick={onNew}>강의 목록</button>
   )
 
   if (!state.started) {
     return (
       <>
-        <Header title="강의" theme={theme}>{fresh}</Header>
+        <Header title="강의" note={source.demo ? '공개 데모' : undefined} theme={theme}>{fresh}</Header>
         <main className="start">
           {state.failed || loadError
             ? <p className="empty err" role="alert">{state.failed ?? loadError}</p>
@@ -55,7 +57,7 @@ export function LectureView({ source, runId, theme, onNew, pollMs }: Props) {
   }
   return (
     <Lecture state={state} started={state.started} loadError={loadError} expired={expired} pick={pick}
-      frozen={source.frozen} theme={theme} fresh={fresh} />
+      demo={source.demo} theme={theme} fresh={fresh} />
   )
 }
 
@@ -65,12 +67,12 @@ interface LectureProps {
   loadError: string | null
   expired: string | null
   pick: (groupId: string, route: string) => Promise<string | null>
-  frozen: boolean
+  demo: boolean
   theme: Theme
   fresh: React.ReactNode
 }
 
-function Lecture({ state, started, loadError, expired, pick, frozen, theme, fresh }: LectureProps) {
+function Lecture({ state, started, loadError, expired, pick, demo, theme, fresh }: LectureProps) {
   const { lecture, segments } = started
   const tabs = useMemo(() => makeTabs(started.routes), [started.routes])
   const cues = useMemo(() => segmentCues(started.cues, segments), [started.cues, segments])
@@ -116,7 +118,9 @@ function Lecture({ state, started, loadError, expired, pick, frozen, theme, fres
     setT(now)
     if (jumped) follow(now)
   }, [follow])
-  const player = useYouTube(lecture.video_id, onTime)
+  const youtube = useYouTube(lecture.video_id, onTime)
+  const fake = useClock(length, onTime)
+  const player = lecture.video_id ? youtube : fake
   const seekPlayer = player.seek
   const seek = useCallback((to: number) => {
     setT(to)
@@ -166,13 +170,12 @@ function Lecture({ state, started, loadError, expired, pick, frozen, theme, fres
     )
   } else if (routeOnly) status = '분류 끝'
   else status = reviews ? `정리 끝 · 검토할 조각 ${reviews}개` : '정리 끝'
-  if (frozen) status = <>{status} · 미리 만들어 둔 결과예요</>
 
   const reviewCount = Object.values(regated).filter((p) => p === REVIEW).length
 
   return (
     <>
-      <Header title={lecture.title} note={frozen ? '예시 데이터' : undefined} state={status} theme={theme}>
+      <Header title={lecture.title} note={demo ? '공개 데모' : undefined} state={status} theme={theme}>
         {!routeOnly && !running && reviews > 0 && selected !== REVIEW && (
           <button type="button" className="btn main" onClick={() => selectTab(REVIEW)}>검토하기 →</button>
         )}
@@ -200,7 +203,9 @@ function Lecture({ state, started, loadError, expired, pick, frozen, theme, fres
         <LeftPane
           video={
             <>
-              <Player videoId={lecture.video_id} holder={player.holder} problem={player.problem} />
+              {lecture.video_id
+                ? <Player videoId={lecture.video_id} holder={youtube.holder} problem={youtube.problem} />
+                : <ClockPlayer time={fake.time} length={length} playing={fake.playing} toggle={fake.toggle} />}
               <RouteStrip segments={segments} places={places} tabs={tabs} length={length} t={t} current={current?.id} seek={seek} />
             </>
           }
@@ -231,14 +236,14 @@ function Lecture({ state, started, loadError, expired, pick, frozen, theme, fres
                 }
                 if (r.action === 'REVIEW') {
                   return (
-                    <ReviewCard key={r.group_id} result={r} now={now} frozen={frozen} ctx={ctx}
+                    <ReviewCard key={r.group_id} result={r} now={now} ctx={ctx}
                       reason={r.segment_ids.map((id) => state.outcomes[id]?.handoff).find(Boolean)}
                       pick={(route) => void choose(r.group_id, route)} />
                   )
                 }
-                const route = r.status === 'failed' && r.action === 'HANDLE' ? r.route : null
+                const route = !demo && r.status === 'failed' && r.action === 'HANDLE' ? r.route : null
                 return (
-                  <ResultCard key={r.group_id} result={r} now={now} frozen={frozen} ctx={ctx}
+                  <ResultCard key={r.group_id} result={r} now={now} ctx={ctx}
                     retry={route ? () => void retry(r.group_id, route) : undefined} />
                 )
               })}
