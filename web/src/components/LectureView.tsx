@@ -11,8 +11,9 @@
  *
  * 이력
  * 2026-12-23  eple-lab (Claude)  처음 작성
+ * 2026-12-24  eple-lab (Claude)  좁은 화면에서 검토하기를 누르면 탭 줄로 옮김 (탭이 화면 아래에 있어 단추만 사라져 보였음)
  */
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import type { Source } from '../api/source'
 import { useClock } from '../player/useClock'
 import { useYouTube } from '../player/useYouTube'
@@ -136,6 +137,17 @@ function Lecture({ state, started, loadError, expired, pick, demo, theme, fresh 
     const still = !moved.current && t < 1
     scrollCards({ t: still ? null : t, tab: true, top: still ? seen.current[key] : undefined })
   }
+  // 좁은 화면에서는 탭이 아래에 있다. 탭이 그려진 뒤, 카드로 옮기는 useCardScroll 다음에 옮긴다
+  const right = useRef<HTMLElement>(null)
+  const [reviewAsked, setReviewAsked] = useState(0)
+  useLayoutEffect(() => {
+    if (!reviewAsked || !window.matchMedia?.('(max-width: 980px)').matches) return
+    right.current?.querySelector('[role=tab][aria-selected=true]')?.scrollIntoView?.({ block: 'start', inline: 'nearest', behavior: 'instant' })
+  }, [reviewAsked])
+  const openReview = () => {
+    selectTab(REVIEW)
+    setReviewAsked((n) => n + 1)
+  }
   const reviews = counts[REVIEW] ?? 0
   const ctx: CardContext = { runId: started.run_id, tabs, cues, decisions: state.decisions, seek }
   const running = !state.finished && !state.failed
@@ -177,7 +189,7 @@ function Lecture({ state, started, loadError, expired, pick, demo, theme, fresh 
     <>
       <Header title={lecture.title} note={demo ? '공개 데모' : undefined} state={status} theme={theme}>
         {!routeOnly && !running && reviews > 0 && selected !== REVIEW && (
-          <button type="button" className="btn main" onClick={() => selectTab(REVIEW)}>검토하기 →</button>
+          <button type="button" className="btn main" onClick={openReview}>검토하기 →</button>
         )}
         {fresh}
       </Header>
@@ -216,7 +228,7 @@ function Lecture({ state, started, loadError, expired, pick, demo, theme, fresh 
             const total = (area.current?.getBoundingClientRect().width ?? 0) - 14
             return { total, size: (total * left) / 100, min: (total * WIDTH.min) / 100, max: (total * WIDTH.max) / 100 }
           }} />
-        <section className="right" aria-label="정리한 내용">
+        <section className="right" ref={right} aria-label="정리한 내용">
           {!routeOnly && (
             <ResultTabs tabs={tabs} selected={selected} counts={counts} select={selectTab}
               now={current ? places[current.id] ?? null : null} />

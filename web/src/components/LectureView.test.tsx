@@ -135,6 +135,25 @@ describe('검토 고르기', () => {
     expect(pick).toHaveBeenCalledTimes(1)
   })
 
+  it.each([[true, ['검토 대기']], [false, []]])('검토하기를 누르면 좁은 화면(%s)에서만 그 탭 줄로 간다', async (narrow, expected) => {
+    const went: string[] = []
+    vi.stubGlobal('matchMedia', (q: string) => ({ matches: narrow && q.includes('980'), addEventListener: () => {}, removeEventListener: () => {} }))
+    Element.prototype.scrollIntoView = function (this: Element, o?: unknown) {
+      // 단추가 사라져 높이가 바뀐 뒤에 옮겨야 자리가 맞는다
+      expect(screen.queryByRole('button', { name: '검토하기 →' })).toBeNull()
+      if ((o as ScrollIntoViewOptions).block === 'start') went.push(this.textContent!.replace(/\d+$/, ''))
+    }
+    try {
+      show(fake(review).source)
+      await screen.findByText('시험 강의')
+      fireEvent.click(screen.getByRole('button', { name: '검토하기 →' }))
+      expect(tab(/검토 대기/).getAttribute('aria-selected')).toBe('true')
+      expect(went).toEqual(expected)
+    } finally {
+      delete (Element.prototype as Partial<Element>).scrollIntoView
+    }
+  })
+
   it('실패하면 되돌리고 알린다', async () => {
     show(fake(review, async () => { throw new ApiFailure('busy', '이미 정리하는 중이에요') }).source)
     await screen.findByText('시험 강의')
