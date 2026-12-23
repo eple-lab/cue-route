@@ -1,0 +1,216 @@
+<!doctype html>
+<!--
+무엇: cue-route 강의 화면 시안 1. 기능은 흉내이고 내용은 예시 데이터다.
+하는 일: 영상 옆에서 대본이 따라가고, 조각이 성격별 카드로 정리되는 모습을 보여 준다.
+  주소 끝에 #empty #running #done #review #task #qna #noplay #route #light 를 붙이면 그 상태로 열린다. 쉼표로 여러 개를 쓸 수 있다.
+근거: eple "유튜브 화면이 뜨고 같이 보는 걸로", "영상에 맞춰서 스크립트가 올라가면 될 거 같은데" · D-0007, D-0010, D-0017, D-0019 · 스킬 eple-screen-design
+이력: 2026-12-23 eple-lab (Claude) 처음 작성
+      2026-12-23 eple-lab (Claude) 영상과 정리 사이에 폭 조절 손잡이 (cut-paper 시안 방식)
+-->
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cue-route 강의 화면 시안 1</title>
+<style>
+:root{--bg:#0b1424;--panel:#12203a;--panel2:#182a4a;--line:rgba(160,180,220,.16);--text:#e8eef8;--sub:#a9b6cc;--dim:#8291ac;--mint:#14b8a6;--on-mint:#04211e;
+--task:#7fb0ff;--qna:#c9a2ff;--concept:#2dd4bf;--review:#ffb86b;--out:#7b8aa5;--bad:#f87171;--tint:.13}
+[data-theme=light]{--bg:#f6f8fb;--panel:#fff;--panel2:#eef2f8;--line:rgba(20,40,80,.13);--text:#0f1b30;--sub:#44536d;--dim:#64728b;--mint:#0d9488;--on-mint:#fff;
+--task:#1d5fc4;--qna:#7a3fc4;--concept:#0b7d73;--review:#a34f0f;--out:#5d6b84;--bad:#b42318;--tint:.08}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;height:100vh;display:grid;grid-template-rows:auto auto minmax(0,1fr);background:var(--bg);color:var(--text);font:15px/1.6 Pretendard,"Noto Sans KR",system-ui,"Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;white-space:nowrap}
+:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+*{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+header{display:flex;align-items:center;gap:12px;padding:10px 20px;border-bottom:1px solid var(--line)}
+.logo{font-weight:700;white-space:nowrap}.logo i{font-style:normal;color:var(--mint)}
+.title{min-width:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.title small{color:var(--dim);margin-left:8px}
+.state{color:var(--sub);white-space:nowrap}
+.btn{border:1px solid var(--line);background:none;border-radius:10px;padding:6px 14px}.btn:hover{background:var(--panel2)}
+.btn.main{background:var(--mint);border-color:var(--mint);color:var(--on-mint);font-weight:700}.btn:disabled{opacity:.45;cursor:not-allowed}
+#band label{white-space:nowrap}#band label b{display:inline;margin:0}#band{padding:8px 20px;background:color-mix(in srgb,var(--review) 14%,transparent);border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#lecture{--l:45fr;--r:55fr;display:grid;grid-template-columns:minmax(0,var(--l)) 14px minmax(0,var(--r));min-height:0}
+#grip{cursor:col-resize;touch-action:none;display:grid;place-items:center}#grip::after{content:"";width:4px;height:56px;border-radius:2px;background:var(--dim);opacity:.55}
+#grip:hover::after,#grip:focus-visible::after,.resizing #grip::after{background:var(--mint);opacity:1;height:84px}#grip:focus-visible{outline:none}
+.resizing,.resizing *{cursor:col-resize!important;user-select:none}.resizing .player{pointer-events:none}
+.left{display:grid;grid-template-rows:auto auto minmax(0,1fr);min-height:0;padding:16px 4px 16px 20px;gap:12px}
+.right{display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0;padding:16px 20px 16px 4px;gap:12px}
+.player{position:relative;aspect-ratio:16/9;max-height:44vh;width:100%;background:#050b16;border-radius:12px;overflow:hidden;color:#dfe7f5;display:grid;place-items:center}
+.player.off{aspect-ratio:auto;max-height:none;min-height:200px}.scroll{overflow-x:auto}.scroll table{min-width:560px}
+.slide{text-align:center;padding:16px}.slide b{display:block;font-size:22px;margin-bottom:10px}
+.play{position:absolute;left:12px;bottom:12px;background:rgba(255,255,255,.16);border:0;color:#fff;border-radius:999px;padding:6px 16px}
+.clock{position:absolute;right:14px;bottom:16px;font-size:13px}.fake{position:absolute;left:14px;top:12px;font-size:12px;color:#93a2bd}
+.strip{display:flex;height:22px;gap:2px;position:relative}
+.strip button{border:0;padding:0;min-width:3px;background:var(--c);opacity:.72;border-radius:3px}.strip button:hover,.strip button[aria-current=true]{opacity:1}
+.head{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--text);pointer-events:none}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--sub);margin-top:8px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--c);margin-right:6px}
+.script{overflow:auto;background:var(--panel);border-radius:12px;padding:8px;position:relative;min-height:0}
+.cue{display:grid;grid-template-columns:46px minmax(0,1fr);gap:8px;width:100%;text-align:left;border:0;background:none;padding:5px 10px 5px 12px;border-left:3px solid var(--c);color:var(--sub);white-space:normal}
+.cue:hover{background:var(--panel2)}.cue[aria-current=true]{background:var(--panel2);color:var(--text);font-weight:600}.cue span:first-child{color:var(--dim);font-size:13px;padding-top:1px;font-weight:400}
+.gap{height:8px}
+.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line)}
+.tabs button{border:0;background:none;padding:8px 12px 10px;color:var(--sub);border-bottom:3px solid transparent}
+.tabs button[aria-selected=true]{color:var(--text);font-weight:700;border-color:var(--c)}
+.tabs button.now::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:7px;vertical-align:2px}
+.badge{display:inline-block;min-width:22px;text-align:center;padding:0 7px;margin-left:6px;border-radius:999px;font-size:13px;background:var(--panel2);font-weight:400}
+.badge.hot{background:var(--review);color:#2b1500;font-weight:700}[data-theme=light] .badge.hot{color:#fff}
+.cards{overflow:auto;min-height:0;display:grid;gap:12px;align-content:start;padding-right:4px}
+.card{background:var(--panel);border-radius:12px;padding:14px 18px}.card.now{box-shadow:inset 0 0 0 1px var(--c)}
+.card h3{margin:0;font-size:17px;line-height:1.45}.card p{margin:6px 0 0;color:var(--sub)}.row{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
+.time{border:0;background:var(--panel2);border-radius:8px;padding:2px 10px;font-size:13px}.time:hover{background:var(--mint);color:var(--on-mint)}
+.tag{display:inline-block;white-space:nowrap;font-size:13px;padding:1px 10px;border-radius:999px;color:var(--c);background:color-mix(in srgb,var(--c) calc(var(--tint)*100%),transparent)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+details{margin-top:10px;font-size:14px;color:var(--sub)}summary{cursor:pointer;color:var(--dim)}
+.check{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:start}.check input{width:18px;height:18px;margin-top:4px;accent-color:var(--mint)}
+.quote{border-left:3px solid var(--c);padding-left:12px;color:var(--text)!important}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.pick .btn{border-color:var(--c)}
+.empty{color:var(--sub);padding:32px 8px;text-align:center}
+#start{overflow:auto;padding:32px 20px}.form{max-width:920px;margin:auto;display:grid;gap:18px}.form h1{margin:0;font-size:26px;line-height:1.35}
+.two{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:16px}label b{display:block;margin-bottom:4px}label small,.hint{color:var(--dim);font-size:13px;font-weight:400}
+input[type=text],input[type=date],textarea{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}[data-theme=dark] input[type=date]{color-scheme:dark}
+textarea{height:240px;resize:vertical;line-height:1.55}.foot{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.err{color:var(--bad)}
+progress{width:140px;height:8px;accent-color:var(--mint)}
+.wait{border:1px dashed var(--line);background:none;color:var(--dim)}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--dim);font-weight:400;white-space:nowrap}td.num{white-space:nowrap}
+input[type=range]{accent-color:var(--mint);width:180px;vertical-align:middle}
+@media(max-width:980px){body{height:auto;min-height:100vh}#lecture{grid-template-columns:minmax(0,1fr)}#grip{display:none}.left,.right{padding:12px 16px}.script{max-height:260px}.left{position:static}.cards{overflow:visible}.player{max-height:none}}
+@media(max-width:760px){header{flex-wrap:wrap;padding:10px 16px}.title{order:5;flex-basis:100%}.state{flex:1}.two{grid-template-columns:minmax(0,1fr)}.form h1{font-size:22px}.opt{display:none}#band label{white-space:normal}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">cue<i>-route</i></div>
+  <div class="title" id="title"></div>
+  <div class="state" id="state" role="status"></div>
+  <button class="btn main" id="todo" hidden></button>
+  <button class="btn" id="fresh">새 강의</button>
+  <button class="btn" id="theme">밝게</button>
+</header>
+<div id="band" hidden></div>
+<main id="start" hidden></main>
+<main id="lecture" hidden>
+  <section class="left" aria-label="영상과 대본">
+    <div class="player" id="player"></div>
+    <div><div class="strip" id="strip" aria-label="영상 전체의 범주"></div><div class="legend" id="legend"></div></div>
+    <div class="script" id="script" aria-label="대본"></div>
+  </section>
+  <div id="grip" role="separator" tabindex="0" aria-orientation="vertical" aria-label="영상과 정리의 폭" aria-valuemin="28" aria-valuemax="68" title="끌어서 폭 조절 · 두 번 누르면 처음 폭"></div>
+  <section class="right" aria-label="정리한 내용"><div class="tabs" id="tabs" role="tablist"></div><div class="cards" id="cards"></div></section>
+</main>
+<script>
+const ROUTES={CONCEPT:["개념 노트","개념·이론","--concept"],QNA:["질문과 답","질의응답","--qna"],TASK:["할 일","할 일·일정","--task"],REVIEW:["검토 대기","검토 대기","--review"],OUT_OF_SCOPE:["범위 밖","범위 밖","--out"]};
+const CUES=[[3,"자 안녕하세요 오늘은 데이터 분석을 어떻게"],[9,"기획하는지 이야기해 볼게요."],[14,"시작하기 전에 제가 방금 커피를 쏟아서"],[19,"마우스가 좀 끈적합니다 하하 이해해 주세요."],[27,"분석 기획이라는 건 데이터를 만지기 전에"],[33,"무슨 문제를 풀지 어떤 순서로 풀지를"],[38,"먼저 정하는 일이에요. 여기서 많이들 바로"],[44,"코드부터 여시는데 그러면 나중에 처음으로"],[50,"돌아오게 됩니다."],[55,"자 그럼 문제를 정하는 방법은 두 가지가"],[61,"있어요. 하나는 풀 문제를 알고 내려가는"],[67,"하향식이고 다른 하나는 데이터를 보면서"],[72,"문제를 찾아 올라가는 상향식입니다."],[78,"이거 시험에 정말 자주 나와요 두 개 방향을"],[83,"바꿔서 내니까 화살표로 그려 두세요."],[91,"비유하자면 하향식은 먹고 싶은 음식을 정하고"],[97,"장을 보는 거고 상향식은 냉장고를 열어 보고"],[102,"메뉴를 정하는 거죠."],[109,"어떤 분이 둘 중에 하나만 써야 하냐고"],[114,"물어보셨는데 아니에요. 실제로는 섞어서"],[120,"씁니다 문제를 정하고 내려가다가도 데이터를"],[125,"보고 다시 올라오거든요."],[133,"그럼 문제가 여러 개면 뭐부터 하느냐"],[138,"급한 정도와 어려운 정도 두 가지로 봅니다"],[144,"급하고 쉬운 것부터 하시면 돼요."],[152,"이번 주 금요일까지 본인이 풀고 싶은 문제를"],[158,"한 줄로 적어서 게시판에 올려 주세요."],[163,"길게 안 쓰셔도 됩니다 한 줄이면 돼요."],[171,"그리고 이거 안 올리시면 다음 시간에 제가"],[176,"한 분씩 노래 시킬 거예요 농담 아닙니다"],[184,"아 그거는 잠깐만 이게 왜 여기"],[196,"자 이어서 데이터의 종류를 볼게요. 표처럼"],[202,"칸이 정해진 걸 정형 데이터라고 하고"],[207,"글이나 사진처럼 틀이 없는 걸 비정형"],[212,"데이터라고 합니다."],[218,"그 사이에 있는 게 반정형인데요 태그나"],[224,"이름표가 붙어 있어서 구조를 짐작할 수 있는"],[229,"데이터예요. 웹 로그가 대표적입니다."],[237,"채팅에 엑셀 파일은 뭐냐고 올라왔네요"],[243,"칸이 정해져 있으니까 정형으로 보시면 됩니다."],[251,"다음 영상 보기 전에 오늘 나온 용어 다섯 개를"],[257,"자기 말로 한 번씩 정리해 보세요."],[264,"도움이 되셨으면 구독과 좋아요 한 번씩"],[269,"눌러 주시고요 저는 마우스 닦으러 가겠습니다."]].map(([t,text])=>({t,text}));
+const LENGTH=275;
+// from: 시작 초. conf·joke·unclear는 PoC-07 값을 바탕으로 한 예시
+const BLOCKS=[
+{from:3,route:"OUT_OF_SCOPE",conf:.6,joke:.27,unclear:.01,rule:"4.1",head:"인사"},
+{from:14,route:"OUT_OF_SCOPE",conf:1,joke:.87,unclear:.32,rule:"4.1",head:"커피를 쏟은 이야기"},
+{from:27,route:"CONCEPT",conf:.97,joke:.25,unclear:.01,rule:"1.3",head:"분석 기획은 데이터를 만지기 전에 문제와 순서를 정하는 일",body:"바로 코드부터 시작하면 나중에 처음으로 돌아오게 된다."},
+{from:55,route:"CONCEPT",conf:.99,joke:.1,unclear:.01,rule:"3.2",head:"문제를 정하는 두 방향: 하향식과 상향식",body:"하향식은 풀 문제를 정하고 내려간다. 상향식은 데이터를 보며 문제를 찾아 올라간다. 비유하면 하향식은 메뉴를 정하고 장을 보는 것, 상향식은 냉장고를 열어 보고 메뉴를 정하는 것.",tags:["시험 강조"]},
+{from:109,route:"QNA",conf:.97,joke:.09,unclear:.03,rule:"3.1",head:"하향식과 상향식 중 하나만 써야 하나요?",body:"아니다. 섞어서 쓴다. 문제를 정하고 내려가다가도 데이터를 보고 다시 올라온다."},
+{from:133,route:"QNA",conf:.68,joke:.08,unclear:.02,rule:"3.3",head:"문제가 여러 개면 무엇부터 하나요?",body:"급한 정도와 어려운 정도를 보고, 급하고 쉬운 것부터 한다."},
+{from:152,route:"TASK",conf:1,joke:.06,unclear:.01,rule:"2.1",head:"풀고 싶은 문제를 한 줄로 적어 게시판에 올리기",body:"“이번 주 금요일까지” → 2026년 12월 18일 금요일 (영상 올린 날 12월 16일 기준)",tags:["지난 일정"]},
+{from:171,route:"REVIEW",conf:.53,joke:.92,unclear:.16,rule:"4.3",why:"농담 말투에 할 일이 섞여 있어요"},
+{from:184,route:"REVIEW",conf:.24,joke:.29,unclear:.95,rule:"5.1",why:"말이 끊겨서 무슨 뜻인지 알 수 없어요"},
+{from:196,route:"CONCEPT",conf:.99,joke:.04,unclear:.01,rule:"1.3",head:"데이터의 종류: 정형, 비정형, 반정형",body:"정형은 표처럼 칸이 정해진 데이터, 비정형은 글이나 사진처럼 틀이 없는 데이터. 반정형은 태그나 이름표로 구조를 짐작할 수 있는 데이터로, 웹 로그가 대표적이다."},
+{from:237,route:"QNA",conf:.55,joke:.03,unclear:.42,rule:"3.6",head:"엑셀 파일은 어떤 데이터인가요?",body:"칸이 정해져 있으므로 정형 데이터로 본다."},
+{from:251,route:"TASK",conf:.97,joke:.27,unclear:.05,rule:"2.2",head:"오늘 나온 용어 다섯 개를 자기 말로 정리해 보기",body:"다음 영상을 보기 전에 해 보라고 했다.",tags:["해 보기 · 기한 없음"]},
+{from:264,route:"OUT_OF_SCOPE",conf:.84,joke:.58,unclear:.01,rule:"4.1",head:"구독과 좋아요 부탁, 마무리 인사"}];
+BLOCKS.forEach((b,i)=>{b.to=BLOCKS[i+1]?.from??LENGTH;b.id=i;b.first=b.route});
+const S={view:"done",tab:"CONCEPT",t:109,playing:false,noplay:false,routeOnly:false,threshold:.5,ready:13};
+const $=id=>document.getElementById(id);
+const h=(tag,props={},...kids)=>{const e=document.createElement(tag);for(const[k,v]of Object.entries(props)){if(k==="c")e.style.setProperty("--c",`var(${v})`);else if(k.startsWith("on"))e[k]=v;else if(k==="class")e.className=v;else if(v===true)e.setAttribute(k,"");else if(v!==false&&v!=null)e.setAttribute(k,v)}e.append(...kids.flat().filter(x=>x!=null&&x!==false));return e};
+const time=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,"0")}`;
+const cuesOf=b=>CUES.filter(c=>c.t>=b.from&&c.t<b.to);
+const known=()=>S.view==="running"?BLOCKS.slice(0,S.ready):BLOCKS;
+const color=b=>known().includes(b)?ROUTES[b.route][2]:"--line";
+const at=t=>BLOCKS.find(b=>t>=b.from&&t<b.to);
+const seek=t=>{S.t=t;tick()};
+const chip=b=>h("button",{class:"time num",onclick:()=>seek(b.from),"aria-label":`${time(b.from)}부터 보기`},"▶ "+time(b.from));
+function why(b){return h("details",{},h("summary",{},"왜 여기로 왔나요"),h("p",{},`${ROUTES[b.first][1]} · 확신도 ${b.conf.toFixed(2)} · 매뉴얼 ${b.rule}`+(b.moved?" · 사람이 범주를 골랐어요":"")),h("p",{},"원문: "+cuesOf(b).map(c=>c.text).join(" ")))}
+function card(b){
+  const now=at(S.t)===b?" now":"",c=ROUTES[b.route][2],tags=b.tags?.length?h("div",{class:"tags"},b.tags.map(x=>h("span",{class:"tag",c:x==="지난 일정"?"--review":c},x))):null;
+  if(b.route==="REVIEW")return h("article",{class:"card"+now,c,"data-id":b.id},h("div",{class:"row"},h("h3",{},b.why),chip(b)),h("p",{class:"quote"},cuesOf(b).map(x=>x.text).join(" ")),
+    h("div",{class:"pick",role:"group","aria-label":"보낼 곳 고르기"},["TASK","QNA","CONCEPT","OUT_OF_SCOPE"].map(r=>h("button",{class:"btn",c:ROUTES[r][2],onclick:()=>move(b,r)},ROUTES[r][1]))),why(b));
+  if(b.busy)return h("article",{class:"card wait",c},"고른 범주로 정리하는 중이에요…");
+  if(b.route==="TASK")return h("article",{class:"card"+now,c,"data-id":b.id},h("div",{class:"check"},h("input",{type:"checkbox","aria-label":b.head+" 끝냄"}),h("div",{},h("h3",{},b.head),h("p",{},b.body??""),tags),chip(b)),why(b));
+  return h("article",{class:"card"+now,c,"data-id":b.id},h("div",{class:"row"},h("h3",{},b.head),chip(b)),b.body?h("p",{},b.body):null,tags,b.route==="OUT_OF_SCOPE"?null:why(b));
+}
+function move(b,r){b.route=r;b.moved=true;b.busy=r!=="OUT_OF_SCOPE";b.head="사람이 고른 조각 (예시)";b.body=b.busy?"시안이라 정리 내용은 만들지 않아요. 원문은 아래에서 볼 수 있어요.":"";draw();if(b.busy)setTimeout(()=>{b.busy=false;draw()},1200)}
+const EMPTY={CONCEPT:"개념 설명이 나오면 여기에 노트로 정리돼요",QNA:"질문과 답이 나오면 여기에 짝지어 정리돼요",TASK:"할 일이나 날짜가 나오면 여기에 모여요",REVIEW:"검토할 조각이 없어요. 정리한 내용을 보시면 돼요",OUT_OF_SCOPE:"수업과 무관한 말은 정리하지 않고 여기에 기록만 해요"};
+function drawTabs(){
+  $("tabs").replaceChildren(...Object.entries(ROUTES).map(([k,[name,,c]])=>{const n=known().filter(b=>b.route===k).length;
+    return h("button",{role:"tab",c,"data-route":k,"aria-selected":String(S.tab===k),onclick:()=>{S.tab=k;draw()}},name,h("span",{class:"badge num"+(k==="REVIEW"&&n?" hot":"")},String(n)))}));
+}
+function drawCards(){
+  if(S.routeOnly){const gate=b=>b.conf<S.threshold||b.unclear>=.5||(b.joke>=.5&&(b.first==="TASK"||b.rule==="4.3"))?"REVIEW":b.first==="REVIEW"?"TASK":b.first;
+    $("cards").replaceChildren(h("div",{class:"card scroll"},h("table",{},h("thead",{},h("tr",{},["시각","조각","보낸 곳","확신도","농담","뜻 모름"].map(x=>h("th",{},x)))),h("tbody",{},BLOCKS.map(b=>{const r=gate(b);return h("tr",{},h("td",{class:"num"},chip(b)),h("td",{},cuesOf(b).map(x=>x.text).join(" ").slice(0,44)+"…"),h("td",{},h("span",{class:"tag",c:ROUTES[r][2]},ROUTES[r][1])),h("td",{class:"num"},b.conf.toFixed(2)),h("td",{class:"num"},b.joke.toFixed(2)),h("td",{class:"num"},b.unclear.toFixed(2)))})))));
+    const n=$("count");if(n)n.textContent=`검토 대기 ${BLOCKS.filter(b=>gate(b)==="REVIEW").length} / ${BLOCKS.length}`;return}
+  const list=known().filter(b=>b.route===S.tab);
+  $("cards").replaceChildren(...(list.length?list.map(card):[h("p",{class:"empty"},EMPTY[S.tab])]),...(S.view==="running"?[h("div",{class:"card wait"},"다음 조각을 정리하고 있어요…")]:[]));
+}
+function drawLeft(){
+  $("player").classList.toggle("off",S.noplay);
+  $("player").replaceChildren(...(S.noplay?[h("div",{class:"slide"},h("b",{},"이 영상은 여기서 재생할 수 없어요"),h("div",{},"퍼가기를 막았거나 없는 영상이에요. 대본 정리는 그대로 쓸 수 있어요."),h("p",{},h("button",{class:"btn"},"유튜브에서 열기")))]:
+   [h("span",{class:"fake"},"유튜브 영상이 들어갈 자리 (예시)"),h("div",{class:"slide"},h("b",{},"데이터 분석 기획"),h("div",{},"하향식 ↓　　상향식 ↑")),h("button",{class:"play",id:"play",onclick:()=>{S.playing=!S.playing;tick()}},"재생"),h("span",{class:"clock num",id:"clock"})]));
+  $("strip").replaceChildren(...BLOCKS.map(b=>{const e=h("button",{c:color(b),"data-id":b.id,title:`${time(b.from)} ${ROUTES[b.route][1]}`,"aria-label":`${time(b.from)} ${ROUTES[b.route][1]}`,onclick:()=>seek(b.from)});e.style.flex=`${b.to-b.from} 0 0`;return e}),h("span",{class:"head",id:"head"}));
+  $("legend").replaceChildren(...Object.values(ROUTES).map(([,n,c])=>h("span",{},h("i",{class:"dot",c}),n)));
+  $("script").replaceChildren(...BLOCKS.flatMap((b,i)=>[i?h("div",{class:"gap"}):null,...cuesOf(b).map(c=>h("button",{class:"cue",c:color(b),"data-t":c.t,onclick:()=>seek(c.t)},h("span",{class:"num"},time(c.t)),h("span",{},c.text)))]).filter(Boolean));
+}
+let last=-1;
+function tick(){
+  const p=$("play");if(p){p.textContent=S.playing?"멈춤":"재생";$("clock").textContent=`${time(S.t)} / ${time(LENGTH)}`}
+  if($("head"))$("head").style.left=`${S.t/LENGTH*100}%`;
+  const cue=CUES.filter(c=>c.t<=S.t).at(-1),b=at(S.t);
+  document.querySelectorAll(".strip button").forEach(e=>e.setAttribute("aria-current",String(+e.dataset.id===b?.id)));
+  document.querySelectorAll(".card[data-id]").forEach(e=>e.classList.toggle("now",+e.dataset.id===b?.id));
+  document.querySelectorAll(".cue").forEach(e=>{const on=+e.dataset.t===cue?.t;e.setAttribute("aria-current",String(on));if(on&&last!==cue.t){const box=$("script"),calm=last===-1||matchMedia("(prefers-reduced-motion:reduce)").matches;box.scrollTo({top:e.offsetTop-box.clientHeight/3,behavior:calm?"instant":"smooth"})}});
+  document.querySelectorAll(".tabs button").forEach(e=>{const on=e.dataset.route===b?.route;e.classList.toggle("now",on);e.title=on?"지금 나오는 내용이 여기에 있어요":""});
+  last=cue?.t;
+}
+setInterval(()=>{if(S.playing&&S.view!=="empty"&&!S.noplay){S.t=S.t+.5>=LENGTH?(S.playing=false,0):S.t+.5;tick()}},500);
+function drawStart(){
+  const url=h("input",{type:"text",id:"url",placeholder:"https://www.youtube.com/watch?v=…"}),date=h("input",{type:"date",id:"date"}),box=h("textarea",{id:"box",placeholder:"0:03\n자 안녕하세요 오늘은…\n0:09\n…"}),msg=h("span",{class:"hint",role:"status"}),go=h("button",{class:"btn main",onclick:()=>{S.view="running";S.ready=6;S.tab="CONCEPT";draw();run()}},"정리 시작");
+  const check=()=>{const okUrl=/^https:\/\/(www\.youtube\.com\/watch\?(.*&)?v=|youtu\.be\/)[\w-]{11}/.test(url.value.trim()),text=box.value.trim(),okText=/^\s*(\d{1,2}:)?\d{1,2}:[0-5]\d/.test(text);
+    const m=url.value&&!okUrl?"유튜브 영상 주소를 확인해 주세요":text&&!okText?"시간이 없는 대본이에요. 유튜브 대본 창에서 시간과 함께 복사해 주세요":!okUrl||!text?"주소와 대본을 넣으면 시작할 수 있어요":!date.value?"올린 날을 비우면 “다음 주” 같은 날짜는 계산하지 않아요":"준비됐어요";
+    msg.textContent=m;msg.className=/확인해|없는 대본/.test(m)?"err":"hint";go.disabled=!(okUrl&&okText)};
+  [url,date,box].forEach(e=>e.oninput=check);
+  $("start").replaceChildren(h("div",{class:"form"},h("h1",{},"강의 대본을 넣으면 개념, 질문, 할 일로 나눠 정리해요"),
+    h("div",{class:"two"},h("label",{},h("b",{},"유튜브 주소"),url),h("label",{},h("b",{},"영상 올린 날 ",h("small",{},"(선택)")),date)),
+    h("label",{},h("b",{},"대본"),box,h("small",{},"유튜브 영상 설명에서 ‘스크립트 표시’를 누르고, 나온 글을 시간까지 모두 복사해 붙여넣으세요.")),
+    h("div",{class:"foot"},go,h("button",{class:"btn",onclick:()=>{url.value="https://www.youtube.com/watch?v=EXAMPLE0001";date.value="2026-12-16";box.value=CUES.map(c=>time(c.t)+"\n"+c.text).join("\n");check()}},"예시 대본 넣기"),msg),
+    h("p",{class:"hint"},"대본은 분류와 정리를 위해 AI 서비스로 보내져요. 비공개 강의나 개인정보가 든 대본은 넣지 마세요.")));
+  check();
+}
+let runner;function run(){clearInterval(runner);runner=setInterval(()=>{if(S.view!=="running")return clearInterval(runner);S.ready++;if(S.ready>=BLOCKS.length){S.view="done";clearInterval(runner)}draw()},900)}
+function draw(){
+  const empty=S.view==="empty",n=known().filter(b=>b.route==="REVIEW").length;
+  $("start").hidden=!empty;$("lecture").hidden=empty;$("fresh").hidden=empty;
+  $("title").replaceChildren(empty?"새 강의":"데이터 분석 기획 1강",h("small",{},"예시 데이터"));
+  $("state").replaceChildren(...(empty?[]:S.view==="running"?[h("progress",{max:BLOCKS.length,value:S.ready,"aria-label":"정리한 조각"}),` 정리하는 중 ${S.ready}/${BLOCKS.length}`]:S.routeOnly?["분류 끝"]:[n?`정리 끝 · 검토할 조각 ${n}개`:"정리 끝"]));
+  $("todo").hidden=empty||S.routeOnly||S.view==="running"||!n||S.tab==="REVIEW";$("todo").textContent="검토하기 →";
+  $("band").hidden=!S.routeOnly||empty;$("tabs").hidden=S.routeOnly;
+  if(S.routeOnly&&!$("count"))$("band").replaceChildren(h("b",{},"라우팅만 확인하는 중"),h("span",{class:"opt"},"정리하는 AI는 부르지 않아요"),h("label",{},"확신도 기준 ",h("input",{type:"range",min:0,max:1,step:.05,value:S.threshold,oninput:e=>{S.threshold=+e.target.value;$("cut").textContent=S.threshold.toFixed(2);drawCards()}})," ",h("b",{class:"num",id:"cut"},S.threshold.toFixed(2))),h("span",{class:"num",id:"count"}));
+  if(empty)drawStart();else{drawLeft();drawTabs();drawCards();last=-1;tick()}
+}
+$("todo").onclick=()=>{S.tab="REVIEW";draw()};
+$("fresh").onclick=()=>{S.view="empty";S.playing=false;draw()};
+const theme=v=>{document.documentElement.dataset.theme=v;$("theme").textContent=v==="dark"?"밝게":"어둡게"};
+$("theme").onclick=()=>theme(document.documentElement.dataset.theme==="dark"?"light":"dark");
+const WIDTH={min:28,max:68,first:45};let left=WIDTH.first;
+function setLeft(v,save){left=Math.min(WIDTH.max,Math.max(WIDTH.min,Number.isFinite(v)?v:WIDTH.first));$("lecture").style.setProperty("--l",left.toFixed(1)+"fr");$("lecture").style.setProperty("--r",(100-left).toFixed(1)+"fr");$("grip").setAttribute("aria-valuenow",String(Math.round(left)));if(save)try{localStorage.setItem("cue-route-left",left.toFixed(1))}catch{}}
+{let saved=NaN;try{saved=parseFloat(localStorage.getItem("cue-route-left"))}catch{}setLeft(saved);
+const g=$("grip");
+g.onpointerdown=e=>{if(e.button)return;e.preventDefault();g.focus();g.setPointerCapture(e.pointerId);document.body.classList.add("resizing");
+  const box=$("lecture").getBoundingClientRect(),off=e.clientX-(g.getBoundingClientRect().left+7);
+  g.onpointermove=m=>setLeft((m.clientX-off-box.left-7)/(box.width-14)*100);
+  g.onpointerup=g.onpointercancel=()=>{g.onpointermove=g.onpointerup=g.onpointercancel=null;document.body.classList.remove("resizing");setLeft(left,true)}};
+g.ondblclick=()=>setLeft(WIDTH.first,true);
+g.onkeydown=e=>{const d={ArrowLeft:-2,ArrowRight:2}[e.key];if(d){e.preventDefault();setLeft(left+d,true)}else if(e.key==="Home"){e.preventDefault();setLeft(WIDTH.first,true)}}}
+function open(){const f=new Set(location.hash.slice(1).split(","));S.view=f.has("empty")?"empty":f.has("running")?"running":"done";S.ready=S.view==="running"?6:BLOCKS.length;S.noplay=f.has("noplay");S.routeOnly=f.has("route");S.tab=f.has("review")?"REVIEW":f.has("task")?"TASK":f.has("qna")?"QNA":"CONCEPT";theme(f.has("light")?"light":"dark");draw()}
+addEventListener("hashchange",open);open();
+</script>
+</body>
+</html>
