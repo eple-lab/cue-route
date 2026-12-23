@@ -32,8 +32,8 @@ header{display:flex;align-items:center;gap:12px;padding:10px 20px;border-bottom:
 .grip:hover::after,.grip:focus-visible::after,.grip:active::after{background:var(--mint);opacity:1}.grip:focus-visible{outline:none}
 .grip.x:hover::after,.grip.x:focus-visible::after,.grip.x:active::after{height:84px}.grip.y:hover::after,.grip.y:focus-visible::after,.grip.y:active::after{width:84px}
 .resizing,.resizing *{cursor:col-resize!important;user-select:none}.resizing.rows,.resizing.rows *{cursor:row-resize!important}.resizing .player,.resizing .player iframe{pointer-events:none}
-.left{display:flex;flex-direction:column;min-height:0;padding:16px 4px 16px 20px}
-.stack{flex:1;display:grid;grid-template-rows:auto 14px minmax(0,1fr);min-height:0}
+.left{display:flex;flex-direction:column;min-width:0;min-height:0;padding:16px 4px 16px 20px}
+.stack{flex:1;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 14px minmax(0,1fr);min-width:0;min-height:0}
 .stack.sized{grid-template-rows:minmax(min-content,var(--v)) 14px minmax(120px,var(--rest))}
 .watch{display:flex;flex-direction:column;gap:12px;min-height:0}.watch>*{flex:none}
 .stack.sized:not(.stacked) .player{flex:1 1 0;aspect-ratio:auto;max-height:none;min-height:160px;container-type:size}
@@ -44,8 +44,8 @@ header{display:flex;align-items:center;gap:12px;padding:10px 20px;border-bottom:
 .player.off{aspect-ratio:auto;max-height:none;min-height:200px}
 .frame{position:absolute;inset:0}.frame iframe{width:100%;height:100%;border:0}
 .slide{text-align:center;padding:16px}.slide b{display:block;font-size:22px;margin-bottom:10px}
-.strip{display:flex;height:22px;gap:2px;position:relative}
-.strip button{border:0;padding:0;min-width:3px;background:var(--c);opacity:.72;border-radius:3px}.strip button:hover,.strip button[aria-current=true]{opacity:1}
+.strip{height:22px;position:relative}
+.strip button{position:absolute;top:0;height:100%;border:0;border-right:1px solid var(--bg);padding:0;min-width:2px;background:var(--c);opacity:.72;border-radius:3px}.strip button:hover,.strip button[aria-current=true]{opacity:1}
 .head{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--text);pointer-events:none}
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--sub);margin-top:8px}
 .dot{display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--c);margin-right:6px}

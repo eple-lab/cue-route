@@ -19,6 +19,9 @@ import { load, save } from '../state/storage'
 import { findTab, FLAG_TEXT, koreanDate, originalText, tint, toolText, type Tab } from '../state/view'
 import { Tag, TimeChip } from './common'
 
+/** 모델이 쓴 **굵게**만 살린다. 다른 꾸밈 글자는 글 그대로 둔다. */
+const bold = (text: string) => text.split(/\*\*([^*\n]+)\*\*/).map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part))
+
 export interface CardContext {
   runId: string
   tabs: Tab[]
@@ -125,7 +128,7 @@ export function ResultCard({ result, now, frozen, ctx, retry }: CardProps) {
     body = (
       <>
         <div className="row"><h3>{output.title}</h3>{chip}</div>
-        <p className="body">{output.body}</p>
+        <p className="body">{bold(output.body)}</p>
         {output.formulas.map((f, i) => <p className="formula" key={i}>{f}</p>)}
         {output.analogy && <p>비유: {output.analogy}</p>}
         {output.exam_emphasis && <div className="tags"><Tag color={color}>시험 강조</Tag></div>}

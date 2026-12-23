@@ -78,7 +78,7 @@ describe('카드', () => {
   it('답 없음, 실패, 개념 노트. 원문은 글자로만 들어간다', async () => {
     const { container } = show(fake([
       started(),
-      result({ output: { kind: 'concept_note', title: '제목', body: '설명', formulas: ['a = b'], analogy: '냉장고', exam_emphasis: true } }),
+      result({ output: { kind: 'concept_note', title: '제목', body: '**데이터 분할**\n설명 ** 그대로 <b>글</b>', formulas: ['a = b'], analogy: '냉장고', exam_emphasis: true } }),
       result({ group_id: 'g002', segment_ids: ['s002'], route: 'QNA', output: { kind: 'qa_pairs', pairs: [{ question: '왜?', answer: null }] } }),
       result({ group_id: 'g003', status: 'failed' }),
       finished,
@@ -87,6 +87,9 @@ describe('카드', () => {
     for (const text of ['a = b', '비유: 냉장고', '시험 강조', '이 부분은 정리하지 못했어요'])
       expect(screen.getByText(text)).toBeTruthy()
     expect(container.querySelector('img')).toBeNull()
+    expect(container.querySelector('p.body strong')?.textContent).toBe('데이터 분할')
+    expect(container.querySelector('p.body b')).toBeNull()
+    expect(container.querySelector('p.body')?.textContent).toContain('설명 ** 그대로 <b>글</b>')
     fireEvent.click(tab(/질문과 답/))
     expect(screen.getByText('대본에 답이 없어요')).toBeTruthy()
   })
