@@ -4,7 +4,7 @@
 1. write: 기본과 어려움 여섯 유형을 나눠 쓴다. 매뉴얼만 주고 1차 평가셋은 보여 주지 않는다.
 2. 코드로 항목, 겹침(1차 포함), 쓰지 않을 낱말을 검사한다. 화면에는 문장을 출력하지 않는다.
 3. label: Claude가 앞뒤와 글만 보고 라벨을 붙인다. 갈린 것만 eple이 고르는 HTML로 남긴다.
-결과는 result/evalset2/에 두고, 고른 뒤에 data/evalset/로 옮긴다.
+4. freeze: 사람이 고른 정답을 넣고 data/evalset/v2.jsonl로 고정한다. 그 전까지는 result/evalset2/에만 있다.
 
 근거: D-0016 · docs/12-evaluation-log.md 2절
 
@@ -158,11 +158,39 @@ def page(rows: list[dict], labels: dict[str, dict]) -> str:
 <script>const t=document.querySelector("textarea"),n=document.querySelector("footer span"),s=()=>{{const c=[...document.querySelectorAll("input:checked")];t.value=c.map(x=>x.name+"="+x.value).join(" ");n.textContent=c.length+" / {len(rows)}"}};document.onchange=s;s();document.querySelector("button").onclick=()=>{{t.select();document.execCommand("copy")}}</script></html>"""
 
 
+def freeze(choices: list[str]) -> int:
+    """갈린 것에 사람이 고른 정답을 넣고 data/evalset/v2.jsonl로 고정한다. 고르지 않은 것은 뺀다."""
+    rows = [json.loads(x) for x in (FOLDER / "draft.jsonl").read_text(encoding="utf-8").splitlines()]
+    labels = json.loads((FOLDER / "labels.json").read_text(encoding="utf-8"))
+    split = {r["id"] for r in rows if labels[r["id"]]["route"] != r["route"]}
+    picked = dict(c.split("=", 1) for c in choices)
+    if not set(picked) <= split or not set(picked.values()) <= set(LABELS):
+        print("갈린 번호와 범주 이름만 쓸 수 있어요")
+        return 2
+    out = []
+    for r in rows:
+        if r["id"] in split - set(picked):
+            continue
+        by_human = r["id"] in picked and picked[r["id"]] != r["route"]
+        route = picked.get(r["id"], r["route"])
+        action = {"REVIEW": "REVIEW", "OUT_OF_SCOPE": "OUT_OF_SCOPE"}.get(route, "HANDLE")
+        # 정답이 바뀌면 다른 범주에 맞춰 쓴 채점 내용은 쓸 수 없다
+        out.append(r | {"route": None if route == "REVIEW" else route, "action": action}
+                   | ({"must_include": [], "must_not_include": [], "note": "사람이 고른 정답: " + labels[r["id"]]["why"]} if by_human else {}))
+    (ROOT / "data/evalset/v2.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in out), encoding="utf-8", newline="\n")
+    print(len(out), "건 고정", dict(Counter(str(r["route"]) for r in out)), "사람이 바꾼 것", sum(r["note"].startswith("사람이") for r in out))
+    return 0
+
+
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser()
-    parser.add_argument("step", choices=("write", "label"))
-    step = parser.parse_args().step
+    parser.add_argument("step", choices=("write", "label", "freeze"))
+    parser.add_argument("choices", nargs="*", help="freeze에서 고른 정답. 예: f001=CONCEPT")
+    args = parser.parse_args()
+    step = args.step
+    if step == "freeze":
+        return freeze(args.choices)
     load_dotenv(ROOT / ".env")
     manual = load_manual(ROOT / "docs/manual/transcript-manual.md")
     FOLDER.mkdir(parents=True, exist_ok=True)

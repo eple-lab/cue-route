@@ -33,7 +33,8 @@ OPENED = ROOT / "data/evalset/v1-holdout.opened.json"
 
 
 def load(split: str) -> list[dict]:
-    lines = (ROOT / f"data/evalset/v1-{split}.jsonl").read_text(encoding="utf-8").splitlines()
+    name = "v2" if split == "v2" else f"v1-{split}"
+    lines = (ROOT / f"data/evalset/{name}.jsonl").read_text(encoding="utf-8").splitlines()
     return [json.loads(x) for x in lines if x.strip()]
 
 
@@ -48,7 +49,7 @@ def as_row(gold: dict, first, final, outcome) -> dict:
             "gold_route": gold["route"], "gold_action": gold["action"], "route": final.route, "action": outcome.action,
             "confidence": first.confidence, "joke": first.joke, "unclear": first.unclear, "refused": first.refused,
             "first_route": first.route, "handoff": outcome.handoff, "rechecked": outcome.rechecked, "rule": final.rule,
-            "error": final.error, "model": final.model, "reason": final.reason, "note": gold["note"]}
+            "error": final.error, "model": final.model, "reason": final.reason, "note": gold["note"], "level": gold.get("level"), "kind": gold.get("kind")}
 
 
 def previous(folder: Path, name: str) -> list[dict] | None:
@@ -60,7 +61,7 @@ def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser()
     parser.add_argument("--router", choices=ROUTERS, required=True)
-    parser.add_argument("--split", choices=("dev", "holdout"), default="dev")
+    parser.add_argument("--split", choices=("dev", "holdout", "v2"), default="dev")
     parser.add_argument("--no-manual", action="store_true", help="매뉴얼을 지시문에 넣지 않는다")
     parser.add_argument("--no-recheck", action="store_true", help="한 번 더 읽기를 끈다")
     parser.add_argument("--open-holdout", action="store_true")
@@ -87,7 +88,7 @@ def main() -> int:
     labels = [*(r.name for r in engine.config.routes), OUT_OF_SCOPE]
     first_rows = [r | {"route": r["first_route"]} for r in rows]
     summary = {
-        "title": f"{'조정용' if args.split == 'dev' else 'holdout'} 라우팅 평가", "router": args.router,
+        "title": f"{ {'dev': '조정용', 'holdout': 'holdout', 'v2': '2차 평가셋'}[args.split] } 라우팅 평가", "router": args.router,
         "model": next((d.model for d in firsts if d.model), None), "guide": "매뉴얼 없음" if args.no_manual else f"매뉴얼 판 {engine.manual_version}",
         "recheck": engine.llm.model if engine.llm else None, "config_version": engine.config.version,
         "route_seconds": round(route_seconds, 1), "seconds": round(time.monotonic() - started, 1),
@@ -96,6 +97,15 @@ def main() -> int:
         "thresholds": threshold_table(first_rows, THRESHOLDS, unclear_threshold=engine.config.unclear_threshold,
                                       joke_threshold=engine.config.joke_threshold,
                                       guard_joke={r.name for r in engine.config.routes if r.guard_joke})}
+    if args.split == "v2":
+        def part(key: str, value: str) -> dict:
+            some = [r for r in rows if r[key] == value]
+            scored = classification(some, labels)
+            return {"n": len(some), "right": sum(r["action"] == r["gold_action"] and (r["action"] != "HANDLE" or r["route"] == r["gold_route"]) for r in some),
+                    "accuracy": scored["accuracy"], "macro_f1": scored["macro_f1"]}
+
+        summary["level"] = {v: part("level", v) for v in ("basic", "hard")}
+        summary["kind"] = {v: part("kind", v)["right"] for v in sorted({r["kind"] for r in rows})}
     folder = ROOT / "result/eval"
     before = previous(folder, name)
     out = folder / f"{time.strftime('%Y%m%d-%H%M%S')}-{name}"
@@ -105,6 +115,8 @@ def main() -> int:
     (out / "report.html").write_text(eval_html(rows, summary, before), encoding="utf-8", newline="\n")
     print(json.dumps({"name": name, "macro_f1_first": summary["classification_first"]["macro_f1"], "accuracy_first": summary["classification_first"]["accuracy"],
                       "macro_f1": summary["classification"]["macro_f1"], **{k: summary[k] for k in ("handoff", "errors", "rechecked", "route_seconds", "seconds", "model")}}, ensure_ascii=False))
+    if args.split == "v2":
+        print(json.dumps({"level": summary["level"], "kind": summary["kind"]}, ensure_ascii=False))
     print(out.relative_to(ROOT).as_posix())
     return 1 if summary["errors"] else 0
 
