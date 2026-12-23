@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "cue-route 대본 담기",
+  "version": "0.1.0",
+  "description": "보고 있는 유튜브 영상의 열린 대본을 한 번에 담아 cue-route에 붙여넣습니다.",
+  "minimum_chrome_version": "95",
+  "permissions": ["activeTab", "scripting", "clipboardWrite"],
+  "action": {
+    "default_title": "대본 담기",
+    "default_popup": "popup.html",
+    "default_icon": { "16": "icons/16.png", "48": "icons/48.png", "128": "icons/128.png" }
+  },
+  "icons": { "16": "icons/16.png", "48": "icons/48.png", "128": "icons/128.png" }
+}

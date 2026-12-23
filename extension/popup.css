@@ -1,0 +1,16 @@
+/*
+ * 무엇: 작은 창의 모양.
+ * 하는 일: cue-route 색으로 밝은 화면과 어두운 화면을 맞춘다.
+ * 근거: web/src/index.css의 색 변수
+ * 이력: 2026-12-23  eple-lab (Claude)  처음 작성
+ */
+:root{color-scheme:light dark;--bg:#f6f8fb;--line:rgba(20,40,80,.13);--text:#0f1b30;--sub:#44536d;--mint:#0d9488;--on-mint:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1424;--line:rgba(160,180,220,.16);--text:#e8eef8;--sub:#a9b6cc;--mint:#14b8a6;--on-mint:#04211e}}
+[hidden]{display:none!important}
+body{width:320px;box-sizing:border-box;margin:0;padding:16px;background:var(--bg);color:var(--text);font:14px/1.6 Pretendard,"Noto Sans KR",system-ui,"Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+h1{font-size:16px;margin:0}
+p{margin:8px 0 0;color:var(--sub)}
+ol{margin:8px 0 0;padding-left:20px}
+button{display:block;width:100%;margin-top:12px;padding:8px;border:1px solid var(--line);border-radius:10px;background:none;color:inherit;font:inherit;cursor:pointer}
+#copy{background:var(--mint);border-color:var(--mint);color:var(--on-mint);font-weight:700}
+:focus-visible{outline:2px solid var(--mint);outline-offset:2px}

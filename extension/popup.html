@@ -1,0 +1,25 @@
+<!doctype html>
+<!--
+  무엇: 확장 프로그램 아이콘을 누르면 뜨는 작은 창.
+  하는 일: 결과나 안내를 보여 주는 자리를 둔다.
+  근거: docs/13-transcript-extractor.md
+  이력: 2026-12-23  eple-lab (Claude)  처음 작성
+-->
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>대본 담기</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <h1 id="head" aria-live="polite">대본을 읽고 있어요</h1>
+  <p id="name" hidden></p>
+  <p id="date" hidden></p>
+  <ol id="steps" hidden></ol>
+  <button id="copy" type="button" hidden>복사하기</button>
+  <button id="open" type="button" hidden>cue-route 열기</button>
+  <script src="reader.js"></script>
+  <script src="bundle.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
