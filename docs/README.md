@@ -7,13 +7,14 @@
 | 1 | [개요](00-overview.md) | 문제, 사용자, 대표 시나리오 |
 | 2 | [PRD](01-prd.md) | 요구사항, 범위, 위험 |
 | 3 | [아키텍처](02-architecture.md) | 4층 구조와 처리 흐름 |
-| 4 | [라우팅 기준](03-routing.md) | 범주, 경계, 넘기기, 도구 |
+| 4 | [라우팅 기준](03-routing.md) | 고른 다음의 처리, 넘기기, 도구 |
 | 5 | [평가 계획](04-evaluation.md) | 평가셋과 채점 기준 |
 | 6 | [보안](05-security.md) | 위험과 막는 방법 |
 | 7 | [개발 계획](06-plan.md) | 오늘 MVP와 이후 |
 | 8 | [목표 체크리스트](07-goal-checklist.md) | 다 됐다고 말할 수 있는 조건 |
 | 9 | [열린 질문](08-open-questions.md) | 아직 정하지 않은 것 |
 | 10 | [모델과 실행 옵션](09-models.md) | 제공자별 모델 이름, 라우팅만 확인하기 |
+| ★ | [영상 대본 분류 매뉴얼](manual/transcript-manual.md) | 이 조각은 어느 범주인가. 분류 기준의 정본 |
 | | [결정 기록](decisions/README.md) | 왜 그렇게 정했나 |
 | | [PoC](poc/README.md) | 정말 되는지 확인한 기록 |
 | | [프로그램 목록](programs.md) | 실행 방법 |

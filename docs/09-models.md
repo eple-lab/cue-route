@@ -14,12 +14,12 @@
 | --- | --- | --- | --- | --- |
 | `claude_cli` | `claude-sonnet-5-6` | `claude-haiku-5-5` | 구독 사용량 | MVP. 호출 확인함 |
 | `openai` | `gpt-6.2-sol` | `gpt-6-luna` | $2 / $10 | MVP. 키 있음, 정리 호출은 아직 안 해 봄 |
+| `google` | `gemini-helium` | `gemini-3.5-flash-lite` | 문서에서 확인 못 함 | **MVP에 넣는다**(eple). 키가 없어 호출은 못 해 봄 |
 | `anthropic` | `claude-sonnet-5-6` | `claude-haiku-5-5` | $2 / $10 | 자리만. 키가 생기면 |
-| `google` | `gemini-helium` | `gemini-3.5-flash-lite` | 문서에서 확인 못 함 | 자리만. 키가 생기면 |
 
 - **Gemini는 뺀 것이 아니라 처음 문서에서 빠뜨렸다.** 뉴스레터 프로젝트의 연결 코드를 가져올 수 있게 같은 모양의 포트를 쓴다.
 - 구글 문서는 새 프로젝트에 `gemini-helium` 또는 `gemini-3.5-flash-lite`를 권한다. 뉴스레터 프로젝트가 쓰는 `gemini-4-hydrogen`은 모델 표에 이름만 있고 설명이 없다.
-- **CLI의 줄임말 주의:** `sonnet`은 이 PC의 CLI 2.1.341에서 `claude-sonnet-5-5`로 연결된다. `claude-sonnet-5-6`은 이름을 다 적으면 응답하고, CLI가 모르는 모델이라는 경고가 함께 나온다. 실행 기록에는 줄임말이 아니라 실제로 답한 모델 이름을 남긴다.
+- **CLI의 줄임말 주의:** `sonnet`은 이 PC의 CLI 2.1.341에서 `claude-sonnet-5-5`로 연결된다. `claude-sonnet-5-6`은 이름을 다 적으면 응답하고, CLI가 모르는 모델이라는 경고가 함께 나온다. 5.6은 공식 문서에 현재 모델로 올라 있고 설치된 CLI가 최신(2.1.357)보다 오래돼서 생긴 경고로 보인다(추측). 실행 기록에는 줄임말이 아니라 실제로 답한 모델 이름을 남긴다.
 - 출처: https://platform.claude.com/docs/en/about-claude/models/overview , https://developers.openai.com/api/docs/models , https://aistudio.google.com/docs/models
 
 ## 3. 라우팅만 확인하기 (`--route-only`)
