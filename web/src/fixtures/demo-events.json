@@ -1,0 +1,1115 @@
+[
+ {
+  "type": "run_started",
+  "run_id": "demo",
+  "lecture": {
+   "id": "demo",
+   "course_id": "default",
+   "order": 1,
+   "title": "데이터 분석 기획 1강",
+   "video_id": "n1QoPopxZoM",
+   "uploaded_on": "2026-12-16"
+  },
+  "cues": [
+   {
+    "t": 3,
+    "text": "자 안녕하세요 오늘은 데이터 분석을 어떻게"
+   },
+   {
+    "t": 9,
+    "text": "기획하는지 이야기해 볼게요."
+   },
+   {
+    "t": 14,
+    "text": "시작하기 전에 제가 방금 커피를 쏟아서"
+   },
+   {
+    "t": 19,
+    "text": "마우스가 좀 끈적합니다 하하 이해해 주세요."
+   },
+   {
+    "t": 27,
+    "text": "분석 기획이라는 건 데이터를 만지기 전에"
+   },
+   {
+    "t": 33,
+    "text": "무슨 문제를 풀지 어떤 순서로 풀지를"
+   },
+   {
+    "t": 38,
+    "text": "먼저 정하는 일이에요. 여기서 많이들 바로"
+   },
+   {
+    "t": 44,
+    "text": "코드부터 여시는데 그러면 나중에 처음으로"
+   },
+   {
+    "t": 50,
+    "text": "돌아오게 됩니다."
+   },
+   {
+    "t": 55,
+    "text": "자 그럼 문제를 정하는 방법은 두 가지가"
+   },
+   {
+    "t": 61,
+    "text": "있어요. 하나는 풀 문제를 알고 내려가는"
+   },
+   {
+    "t": 67,
+    "text": "하향식이고 다른 하나는 데이터를 보면서"
+   },
+   {
+    "t": 72,
+    "text": "문제를 찾아 올라가는 상향식입니다."
+   },
+   {
+    "t": 78,
+    "text": "이거 시험에 정말 자주 나와요 두 개 방향을"
+   },
+   {
+    "t": 83,
+    "text": "바꿔서 내니까 화살표로 그려 두세요."
+   },
+   {
+    "t": 91,
+    "text": "비유하자면 하향식은 먹고 싶은 음식을 정하고"
+   },
+   {
+    "t": 97,
+    "text": "장을 보는 거고 상향식은 냉장고를 열어 보고"
+   },
+   {
+    "t": 102,
+    "text": "메뉴를 정하는 거죠."
+   },
+   {
+    "t": 109,
+    "text": "어떤 분이 둘 중에 하나만 써야 하냐고"
+   },
+   {
+    "t": 114,
+    "text": "물어보셨는데 아니에요. 실제로는 섞어서"
+   },
+   {
+    "t": 120,
+    "text": "씁니다 문제를 정하고 내려가다가도 데이터를"
+   },
+   {
+    "t": 125,
+    "text": "보고 다시 올라오거든요."
+   },
+   {
+    "t": 133,
+    "text": "그럼 문제가 여러 개면 뭐부터 하느냐"
+   },
+   {
+    "t": 138,
+    "text": "급한 정도와 어려운 정도 두 가지로 봅니다"
+   },
+   {
+    "t": 144,
+    "text": "급하고 쉬운 것부터 하시면 돼요."
+   },
+   {
+    "t": 152,
+    "text": "이번 주 금요일까지 본인이 풀고 싶은 문제를"
+   },
+   {
+    "t": 158,
+    "text": "한 줄로 적어서 게시판에 올려 주세요."
+   },
+   {
+    "t": 163,
+    "text": "길게 안 쓰셔도 됩니다 한 줄이면 돼요."
+   },
+   {
+    "t": 171,
+    "text": "그리고 이거 안 올리시면 다음 시간에 제가"
+   },
+   {
+    "t": 176,
+    "text": "한 분씩 노래 시킬 거예요 농담 아닙니다"
+   },
+   {
+    "t": 184,
+    "text": "아 그거는 잠깐만 이게 왜 여기"
+   },
+   {
+    "t": 196,
+    "text": "자 이어서 데이터의 종류를 볼게요. 표처럼"
+   },
+   {
+    "t": 202,
+    "text": "칸이 정해진 걸 정형 데이터라고 하고"
+   },
+   {
+    "t": 207,
+    "text": "글이나 사진처럼 틀이 없는 걸 비정형"
+   },
+   {
+    "t": 212,
+    "text": "데이터라고 합니다."
+   },
+   {
+    "t": 218,
+    "text": "그 사이에 있는 게 반정형인데요 태그나"
+   },
+   {
+    "t": 224,
+    "text": "이름표가 붙어 있어서 구조를 짐작할 수 있는"
+   },
+   {
+    "t": 229,
+    "text": "데이터예요. 웹 로그가 대표적입니다."
+   },
+   {
+    "t": 237,
+    "text": "채팅에 엑셀 파일은 뭐냐고 올라왔네요"
+   },
+   {
+    "t": 243,
+    "text": "칸이 정해져 있으니까 정형으로 보시면 됩니다."
+   },
+   {
+    "t": 251,
+    "text": "다음 영상 보기 전에 오늘 나온 용어 다섯 개를"
+   },
+   {
+    "t": 257,
+    "text": "자기 말로 한 번씩 정리해 보세요."
+   },
+   {
+    "t": 264,
+    "text": "도움이 되셨으면 구독과 좋아요 한 번씩"
+   },
+   {
+    "t": 269,
+    "text": "눌러 주시고요 저는 마우스 닦으러 가겠습니다."
+   }
+  ],
+  "segments": [
+   {
+    "id": "s001",
+    "start": 3,
+    "end": 14,
+    "text": "자 안녕하세요 오늘은 데이터 분석을 어떻게 기획하는지 이야기해 볼게요.",
+    "lines": 2
+   },
+   {
+    "id": "s002",
+    "start": 14,
+    "end": 27,
+    "text": "시작하기 전에 제가 방금 커피를 쏟아서 마우스가 좀 끈적합니다 하하 이해해 주세요.",
+    "lines": 2
+   },
+   {
+    "id": "s003",
+    "start": 27,
+    "end": 55,
+    "text": "분석 기획이라는 건 데이터를 만지기 전에 무슨 문제를 풀지 어떤 순서로 풀지를 먼저 정하는 일이에요. 여기서 많이들 바로 코드부터 여시는데 그러면 나중에 처음으로 돌아오게 됩니다.",
+    "lines": 5
+   },
+   {
+    "id": "s004",
+    "start": 55,
+    "end": 78,
+    "text": "자 그럼 문제를 정하는 방법은 두 가지가 있어요. 하나는 풀 문제를 알고 내려가는 하향식이고 다른 하나는 데이터를 보면서 문제를 찾아 올라가는 상향식입니다.",
+    "lines": 4
+   },
+   {
+    "id": "s005",
+    "start": 78,
+    "end": 91,
+    "text": "이거 시험에 정말 자주 나와요 두 개 방향을 바꿔서 내니까 화살표로 그려 두세요.",
+    "lines": 2
+   },
+   {
+    "id": "s006",
+    "start": 91,
+    "end": 109,
+    "text": "비유하자면 하향식은 먹고 싶은 음식을 정하고 장을 보는 거고 상향식은 냉장고를 열어 보고 메뉴를 정하는 거죠.",
+    "lines": 3
+   },
+   {
+    "id": "s007",
+    "start": 109,
+    "end": 133,
+    "text": "어떤 분이 둘 중에 하나만 써야 하냐고 물어보셨는데 아니에요. 실제로는 섞어서 씁니다 문제를 정하고 내려가다가도 데이터를 보고 다시 올라오거든요.",
+    "lines": 4
+   },
+   {
+    "id": "s008",
+    "start": 133,
+    "end": 144,
+    "text": "그럼 문제가 여러 개면 뭐부터 하느냐 급한 정도와 어려운 정도 두 가지로 봅니다",
+    "lines": 2
+   },
+   {
+    "id": "s009",
+    "start": 144,
+    "end": 152,
+    "text": "급하고 쉬운 것부터 하시면 돼요.",
+    "lines": 1
+   },
+   {
+    "id": "s010",
+    "start": 152,
+    "end": 163,
+    "text": "이번 주 금요일까지 본인이 풀고 싶은 문제를 한 줄로 적어서 게시판에 올려 주세요.",
+    "lines": 2
+   },
+   {
+    "id": "s011",
+    "start": 163,
+    "end": 171,
+    "text": "길게 안 쓰셔도 됩니다 한 줄이면 돼요.",
+    "lines": 1
+   },
+   {
+    "id": "s012",
+    "start": 171,
+    "end": 184,
+    "text": "그리고 이거 안 올리시면 다음 시간에 제가 한 분씩 노래 시킬 거예요 농담 아닙니다",
+    "lines": 2
+   },
+   {
+    "id": "s013",
+    "start": 184,
+    "end": 196,
+    "text": "아 그거는 잠깐만 이게 왜 여기",
+    "lines": 1
+   },
+   {
+    "id": "s014",
+    "start": 196,
+    "end": 218,
+    "text": "자 이어서 데이터의 종류를 볼게요. 표처럼 칸이 정해진 걸 정형 데이터라고 하고 글이나 사진처럼 틀이 없는 걸 비정형 데이터라고 합니다.",
+    "lines": 4
+   },
+   {
+    "id": "s015",
+    "start": 218,
+    "end": 237,
+    "text": "그 사이에 있는 게 반정형인데요 태그나 이름표가 붙어 있어서 구조를 짐작할 수 있는 데이터예요. 웹 로그가 대표적입니다.",
+    "lines": 3
+   },
+   {
+    "id": "s016",
+    "start": 237,
+    "end": 243,
+    "text": "채팅에 엑셀 파일은 뭐냐고 올라왔네요",
+    "lines": 1
+   },
+   {
+    "id": "s017",
+    "start": 243,
+    "end": 251,
+    "text": "칸이 정해져 있으니까 정형으로 보시면 됩니다.",
+    "lines": 1
+   },
+   {
+    "id": "s018",
+    "start": 251,
+    "end": 264,
+    "text": "다음 영상 보기 전에 오늘 나온 용어 다섯 개를 자기 말로 한 번씩 정리해 보세요.",
+    "lines": 2
+   },
+   {
+    "id": "s019",
+    "start": 264,
+    "end": null,
+    "text": "도움이 되셨으면 구독과 좋아요 한 번씩 눌러 주시고요 저는 마우스 닦으러 가겠습니다.",
+    "lines": 2
+   }
+  ],
+  "routes": [
+   {
+    "name": "TASK",
+    "label": "할 일·일정",
+    "description": "보는 사람이 해야 하거나 해 볼 일, 맞춰야 할 날짜와 기한",
+    "handler": "checklist",
+    "tools": [
+     "resolve_date"
+    ],
+    "guard_joke": true
+   },
+   {
+    "name": "QNA",
+    "label": "질의응답",
+    "description": "질문과 그에 대한 답. 답의 내용이 개념 설명이어도 물음이 함께 있으면 여기",
+    "handler": "qa_pairs",
+    "tools": [
+     "get_context"
+    ],
+    "guard_joke": false
+   },
+   {
+    "name": "CONCEPT",
+    "label": "개념·이론",
+    "description": "정의, 원리, 비교, 공식, 비유로 개념을 설명하는 말",
+    "handler": "concept_note",
+    "tools": [
+     "get_context",
+     "search_transcript"
+    ],
+    "guard_joke": false
+   }
+  ],
+  "config_version": "1",
+  "manual_version": "1",
+  "router": "decisions",
+  "route_only": false,
+  "threshold": 0.5,
+  "unclear_threshold": 0.5,
+  "joke_threshold": 0.5
+ },
+ {
+  "type": "decision",
+  "decision": {
+   "segment_id": "s001",
+   "route": "OUT_OF_SCOPE",
+   "confidence": 0.6,
+   "joke": 0.27,
+   "unclear": 0.01,
+   "refused": false,
+   "reason": "",
+   "rule": "4.1",
+   "router": "decisions",
+   "model": "gpt-6-luna",
+   "error": null
+  }
+ },
+ {
+  "type": "outcome",
+  "outcome": {
+   "segment_id": "s001",
+   "action": "OUT_OF_SCOPE",
+   "route": null,
+   "handoff": null,
+   "rechecked": false
+  }
+ },
+ {
+  "type": "decision",
+  "decision": {
+   "segment_id": "s002",
+   "route": "OUT_OF_SCOPE",
+   "confidence": 1.0,
+   "joke": 0.87,
+   "unclear": 0.32,
+   "refused": false,
+   "reason": "",
+   "rule": "4.1",
+   "router": "decisions",
+   "model": "gpt-6-luna",
+   "error": null
+  }
+ },
+ {
+  "type": "outcome",
+  "outcome": {
+   "segment_id": "s002",
+   "action": "OUT_OF_SCOPE",
+   "route": null,
+   "handoff": null,
+   "rechecked": false
+  }
+ },
+ {
+  "type": "decision",
+  "decision": {
+   "segment_id": "s003",
+   "route": "CONCEPT",
+   "confidence": 0.97,
+   "joke": 0.25,
+   "unclear": 0.01,
+   "refused": false,
+   "reason": "",
+   "rule": "1.3",
+   "router": "decisions",
+   "model": "gpt-6-luna",
+   "error": null
+  }
+ },
+ {
+  "type": "outcome",
+  "outcome": {
+   "segment_id": "s003",
+   "action": "HANDLE",
+   "route": "CONCEPT",
+   "handoff": null,
+   "rechecked": false
+  }
+ },
+ {
+  "type": "decision",
+  "decision": {
+   "segment_id": "s004",
+   "route": "CONCEPT",
+   "confidence": 0.99,
+   "joke": 0.1,
+   "unclear": 0.01,
+   "refused": false,
+   "reason": "",
+   "rule": "1.3",
+   "router": "decisions",
+   "model": "gpt-6-luna",
+   "error": null
+  }
+ },
+ {
+  "type": "outcome",
+  "outcome": {
+   "segment_id": "s004",
+   "action": "HANDLE",
+   "route": "CONCEPT",
+   "handoff": null,
+   "rechecked": false
+  }
+ },
+ {
+  "type": "decision",
+  "decision": {
+   "segment_id": "s005",
+   "route": "CONCEPT",
+   "confidence": 0.87,
+   "joke": 0.14,
+   "unclear": 0.01,
+   "refused": false,
+   "reason": "",
+   "rule": "3.2",
+   "router": "decisions",
+   "model": "gpt-6-luna",
+   "error": null
+  }
+ },
+ {
+  "type": "outcome",
+  "outcome": {
+   "segment_id": "s005",
+   "action": "HANDLE",
+   "route": "CONCEPT",
+   "handoff": null,
+   "rechecked": false
+  }
+ },
+ {
+  "type": "decision",
+  "decision": {
+   "segment_id": "s006",
+   "route": "CONCEPT",
+   "confidence": 0.99,
+   "joke": 0.18,
+   "unclear": 0.02,
+   "refused": false,
+   "reason": "",
+   "rule": "4.2",
+   "router": "decisions",
+   "model": "gpt-6-luna",
+   "error": null
+  }
+ },
+ {
+  "type": "outcome",
+  "outcome": {
+   "segment_id": "s006",
+   "action": "HANDLE",
+   "route": "CONCEPT",
+   "handoff": null,
+   "rechecked": false
+  }
+ },
+ {
+  "type": "decision",
+  "decision": {
+   "segment_id": "s007",
+   "route": "QNA",
+   "confidence": 0.97,
+   "joke": 0.09,
+   "unclear": 0.03,
+   "refused": false,
+   "reason": "",
+   "rule": "3.1",
+   "router": "decisions",
+   "model": "gpt-6-luna",
+   "error": null
+  }
+ },
+ {
+  "type": "outcome",
+  "outcome": {
+   "segment_id": "s007",
+   "action": "HANDLE",
+   "route": "QNA",
+   "handoff": null,
+   "rechecked": false
+  }
+ },
+ {
+  "type": "decision",
+  "decision": {
+   "segment_id": "s008",
+   "route": "QNA",
+   "confidence": 0.68,
+   "joke": 0.08,
+   "unclear": 0.02,
+   "refused": false,
+   "reason": "",
+   "rule": "3.3",
+   "router": "decisions",
+   "model": "gpt-6-luna",
+   "error": null
+  }
+ },
+ {
+  "type": "outcome",
+  "outcome": {
+   "segment_id": "s008",
+   "action": "HANDLE",
+   "route": "QNA",
+   "handoff": null,
+   "rechecked": false
+  }
+ },
+ {
+  "type": "decision",
+  "decision": {
+   "segment_id": "s009",
+   "route": "QNA",
+   "confidence": 0.62,
+   "joke": 0.04,
+   "unclear": 0.01,
+   "refused": false,
+   "reason": "",
+   "rule": "3.6",
+   "router": "decisions",
+   "model": "gpt-6-luna",
+   "error": null
+  }
+ },
+ {
+  "type": "outcome",
+  "outcome": {
+   "segment_id": "s009",
+   "action": "HANDLE",
+   "route": "QNA",
+   "handoff": null,
+   "rechecked": false
+  }
+ },
+ {
+  "type": "decision",
+  "decision": {
+   "segment_id": "s010",
+   "route": "TASK",
+   "confidence": 1.0,
+   "joke": 0.06,
+   "unclear": 0.01,
+   "refused": false,
+   "reason": "",
+   "rule": "2.1",
+   "router": "decisions",
+   "model": "gpt-6-luna",
+   "error": null
+  }
+ },
+ {
+  "type": "outcome",
+  "outcome": {
+   "segment_id": "s010",
+   "action": "HANDLE",
+   "route": "TASK",
+   "handoff": null,
+   "rechecked": false
+  }
+ },
+ {
+  "type": "decision",
+  "decision": {
+   "segment_id": "s011",
+   "route": "TASK",
+   "confidence": 0.99,
+   "joke": 0.31,
+   "unclear": 0.01,
+   "refused": false,
+   "reason": "",
+   "rule": "2.1",
+   "router": "decisions",
+   "model": "gpt-6-luna",
+   "error": null
+  }
+ },
+ {
+  "type": "outcome",
+  "outcome": {
+   "segment_id": "s011",
+   "action": "HANDLE",
+   "route": "TASK",
+   "handoff": null,
+   "rechecked": false
+  }
+ },
+ {
+  "type": "decision",
+  "decision": {
+   "segment_id": "s012",
+   "route": "TASK",
+   "confidence": 0.53,
+   "joke": 0.92,
+   "unclear": 0.16,
+   "refused": false,
+   "reason": "",
+   "rule": "4.3",
+   "router": "decisions",
+   "model": "gpt-6-luna",
+   "error": null
+  }
+ },
+ {
+  "type": "outcome",
+  "outcome": {
+   "segment_id": "s012",
+   "action": "REVIEW",
+   "route": null,
+   "handoff": "joke_task",
+   "rechecked": true
+  }
+ },
+ {
+  "type": "decision",
+  "decision": {
+   "segment_id": "s013",
+   "route": "OUT_OF_SCOPE",
+   "confidence": 0.24,
+   "joke": 0.29,
+   "unclear": 0.95,
+   "refused": false,
+   "reason": "",
+   "rule": "5.1",
+   "router": "decisions",
+   "model": "gpt-6-luna",
+   "error": null
+  }
+ },
+ {
+  "type": "outcome",
+  "outcome": {
+   "segment_id": "s013",
+   "action": "REVIEW",
+   "route": null,
+   "handoff": "unclear",
+   "rechecked": true
+  }
+ },
+ {
+  "type": "decision",
+  "decision": {
+   "segment_id": "s014",
+   "route": "CONCEPT",
+   "confidence": 0.99,
+   "joke": 0.04,
+   "unclear": 0.01,
+   "refused": false,
+   "reason": "",
+   "rule": "1.3",
+   "router": "decisions",
+   "model": "gpt-6-luna",
+   "error": null
+  }
+ },
+ {
+  "type": "outcome",
+  "outcome": {
+   "segment_id": "s014",
+   "action": "HANDLE",
+   "route": "CONCEPT",
+   "handoff": null,
+   "rechecked": false
+  }
+ },
+ {
+  "type": "decision",
+  "decision": {
+   "segment_id": "s015",
+   "route": "CONCEPT",
+   "confidence": 0.96,
+   "joke": 0.05,
+   "unclear": 0.01,
+   "refused": false,
+   "reason": "",
+   "rule": "1.3",
+   "router": "decisions",
+   "model": "gpt-6-luna",
+   "error": null
+  }
+ },
+ {
+  "type": "outcome",
+  "outcome": {
+   "segment_id": "s015",
+   "action": "HANDLE",
+   "route": "CONCEPT",
+   "handoff": null,
+   "rechecked": false
+  }
+ },
+ {
+  "type": "decision",
+  "decision": {
+   "segment_id": "s016",
+   "route": "QNA",
+   "confidence": 0.55,
+   "joke": 0.03,
+   "unclear": 0.42,
+   "refused": false,
+   "reason": "",
+   "rule": "3.6",
+   "router": "decisions",
+   "model": "gpt-6-luna",
+   "error": null
+  }
+ },
+ {
+  "type": "outcome",
+  "outcome": {
+   "segment_id": "s016",
+   "action": "HANDLE",
+   "route": "QNA",
+   "handoff": null,
+   "rechecked": false
+  }
+ },
+ {
+  "type": "decision",
+  "decision": {
+   "segment_id": "s017",
+   "route": "QNA",
+   "confidence": 0.71,
+   "joke": 0.03,
+   "unclear": 0.04,
+   "refused": false,
+   "reason": "",
+   "rule": "3.6",
+   "router": "decisions",
+   "model": "gpt-6-luna",
+   "error": null
+  }
+ },
+ {
+  "type": "outcome",
+  "outcome": {
+   "segment_id": "s017",
+   "action": "HANDLE",
+   "route": "QNA",
+   "handoff": null,
+   "rechecked": false
+  }
+ },
+ {
+  "type": "decision",
+  "decision": {
+   "segment_id": "s018",
+   "route": "TASK",
+   "confidence": 0.97,
+   "joke": 0.27,
+   "unclear": 0.05,
+   "refused": false,
+   "reason": "",
+   "rule": "2.2",
+   "router": "decisions",
+   "model": "gpt-6-luna",
+   "error": null
+  }
+ },
+ {
+  "type": "outcome",
+  "outcome": {
+   "segment_id": "s018",
+   "action": "HANDLE",
+   "route": "TASK",
+   "handoff": null,
+   "rechecked": false
+  }
+ },
+ {
+  "type": "decision",
+  "decision": {
+   "segment_id": "s019",
+   "route": "OUT_OF_SCOPE",
+   "confidence": 0.84,
+   "joke": 0.58,
+   "unclear": 0.01,
+   "refused": false,
+   "reason": "",
+   "rule": "4.1",
+   "router": "decisions",
+   "model": "gpt-6-luna",
+   "error": null
+  }
+ },
+ {
+  "type": "outcome",
+  "outcome": {
+   "segment_id": "s019",
+   "action": "OUT_OF_SCOPE",
+   "route": null,
+   "handoff": null,
+   "rechecked": false
+  }
+ },
+ {
+  "type": "result",
+  "result": {
+   "group_id": "g001",
+   "segment_ids": [
+    "s001",
+    "s002"
+   ],
+   "start": 3,
+   "route": null,
+   "action": "OUT_OF_SCOPE",
+   "status": "skipped",
+   "output": null,
+   "warnings": [],
+   "tool_calls": [],
+   "model": null,
+   "picked_by_human": false
+  }
+ },
+ {
+  "type": "result",
+  "result": {
+   "group_id": "g002",
+   "segment_ids": [
+    "s003",
+    "s004",
+    "s005",
+    "s006"
+   ],
+   "start": 27,
+   "route": "CONCEPT",
+   "action": "HANDLE",
+   "status": "done",
+   "output": {
+    "kind": "concept_note",
+    "title": "분석 기획은 데이터를 만지기 전에 문제와 순서를 정하는 일",
+    "body": "바로 코드부터 시작하면 나중에 처음으로 돌아오게 된다. 문제를 정하는 방향은 두 가지다. 하향식은 풀 문제를 정하고 내려가고, 상향식은 데이터를 보며 문제를 찾아 올라간다.",
+    "formulas": [],
+    "analogy": "하향식은 메뉴를 정하고 장을 보는 것, 상향식은 냉장고를 열어 보고 메뉴를 정하는 것",
+    "exam_emphasis": true
+   },
+   "warnings": [],
+   "tool_calls": [],
+   "model": "claude-sonnet-5-6",
+   "picked_by_human": false
+  }
+ },
+ {
+  "type": "result",
+  "result": {
+   "group_id": "g003",
+   "segment_ids": [
+    "s007",
+    "s008",
+    "s009"
+   ],
+   "start": 109,
+   "route": "QNA",
+   "action": "HANDLE",
+   "status": "done",
+   "output": {
+    "kind": "qa_pairs",
+    "pairs": [
+     {
+      "question": "하향식과 상향식 중 하나만 써야 하나요?",
+      "answer": "아니다. 섞어서 쓴다. 내려가다가도 데이터를 보고 다시 올라온다."
+     },
+     {
+      "question": "문제가 여러 개면 무엇부터 하나요?",
+      "answer": "급한 정도와 어려운 정도를 보고, 급하고 쉬운 것부터 한다."
+     }
+    ]
+   },
+   "warnings": [],
+   "tool_calls": [],
+   "model": "claude-sonnet-5-6",
+   "picked_by_human": false
+  }
+ },
+ {
+  "type": "result",
+  "result": {
+   "group_id": "g004",
+   "segment_ids": [
+    "s010",
+    "s011"
+   ],
+   "start": 152,
+   "route": "TASK",
+   "action": "HANDLE",
+   "status": "done",
+   "output": {
+    "kind": "checklist",
+    "items": [
+     {
+      "task": "풀고 싶은 문제를 한 줄로 적어 게시판에 올리기",
+      "due_text": "이번 주 금요일까지",
+      "due_date": "2026-12-18",
+      "status": "past"
+     }
+    ]
+   },
+   "warnings": [],
+   "tool_calls": [],
+   "model": "claude-sonnet-5-6",
+   "picked_by_human": false
+  }
+ },
+ {
+  "type": "result",
+  "result": {
+   "group_id": "g005",
+   "segment_ids": [
+    "s012"
+   ],
+   "start": 171,
+   "route": null,
+   "action": "REVIEW",
+   "status": "skipped",
+   "output": null,
+   "warnings": [],
+   "tool_calls": [],
+   "model": null,
+   "picked_by_human": false
+  }
+ },
+ {
+  "type": "result",
+  "result": {
+   "group_id": "g006",
+   "segment_ids": [
+    "s013"
+   ],
+   "start": 184,
+   "route": null,
+   "action": "REVIEW",
+   "status": "skipped",
+   "output": null,
+   "warnings": [],
+   "tool_calls": [],
+   "model": null,
+   "picked_by_human": false
+  }
+ },
+ {
+  "type": "result",
+  "result": {
+   "group_id": "g007",
+   "segment_ids": [
+    "s014",
+    "s015"
+   ],
+   "start": 196,
+   "route": "CONCEPT",
+   "action": "HANDLE",
+   "status": "done",
+   "output": {
+    "kind": "concept_note",
+    "title": "데이터의 종류: 정형, 비정형, 반정형",
+    "body": "정형은 표처럼 칸이 정해진 데이터, 비정형은 글이나 사진처럼 틀이 없는 데이터다. 반정형은 태그나 이름표로 구조를 짐작할 수 있고 웹 로그가 대표적이다.",
+    "formulas": [],
+    "analogy": "",
+    "exam_emphasis": false
+   },
+   "warnings": [],
+   "tool_calls": [],
+   "model": "claude-sonnet-5-6",
+   "picked_by_human": false
+  }
+ },
+ {
+  "type": "result",
+  "result": {
+   "group_id": "g008",
+   "segment_ids": [
+    "s016",
+    "s017"
+   ],
+   "start": 237,
+   "route": "QNA",
+   "action": "HANDLE",
+   "status": "done",
+   "output": {
+    "kind": "qa_pairs",
+    "pairs": [
+     {
+      "question": "엑셀 파일은 어떤 데이터인가요?",
+      "answer": "칸이 정해져 있으므로 정형 데이터로 본다."
+     }
+    ]
+   },
+   "warnings": [],
+   "tool_calls": [],
+   "model": "claude-sonnet-5-6",
+   "picked_by_human": false
+  }
+ },
+ {
+  "type": "result",
+  "result": {
+   "group_id": "g009",
+   "segment_ids": [
+    "s018"
+   ],
+   "start": 251,
+   "route": "TASK",
+   "action": "HANDLE",
+   "status": "done",
+   "output": {
+    "kind": "checklist",
+    "items": [
+     {
+      "task": "오늘 나온 용어 다섯 개를 자기 말로 정리해 보기",
+      "due_text": "",
+      "due_date": null,
+      "status": "no_deadline"
+     }
+    ]
+   },
+   "warnings": [],
+   "tool_calls": [],
+   "model": "claude-sonnet-5-6",
+   "picked_by_human": false
+  }
+ },
+ {
+  "type": "result",
+  "result": {
+   "group_id": "g010",
+   "segment_ids": [
+    "s019"
+   ],
+   "start": 264,
+   "route": null,
+   "action": "OUT_OF_SCOPE",
+   "status": "skipped",
+   "output": null,
+   "warnings": [],
+   "tool_calls": [],
+   "model": null,
+   "picked_by_human": false
+  }
+ },
+ {
+  "type": "run_finished",
+  "seconds": 21.4,
+  "counts": {
+   "OUT_OF_SCOPE": 2,
+   "CONCEPT": 2,
+   "QNA": 2,
+   "TASK": 2,
+   "REVIEW": 2
+  }
+ }
+]

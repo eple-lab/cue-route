@@ -1,0 +1,30 @@
+# 범주 설정. 위에 있을수록 우선한다(매뉴얼 1.6).
+# 바꾸면 version을 올린다. 평가 결과에 이 값이 함께 남는다.
+version = "1"
+
+# 넘기기 기준. 조정용 평가셋으로 정한다.
+threshold = 0.5           # 확신도가 이보다 낮으면 한 번 더 읽는다
+unclear_threshold = 0.5   # 뜻 모름이 이 이상이면 한 번 더 읽는다
+joke_threshold = 0.5      # 농담이 이 이상이고 guard_joke인 범주면 한 번 더 읽는다
+
+[[routes]]
+name = "TASK"
+label = "할 일·일정"
+description = "보는 사람이 해야 하거나 해 볼 일, 맞춰야 할 날짜와 기한"
+handler = "checklist"
+tools = ["resolve_date"]
+guard_joke = true
+
+[[routes]]
+name = "QNA"
+label = "질의응답"
+description = "질문과 그에 대한 답. 답의 내용이 개념 설명이어도 물음이 함께 있으면 여기"
+handler = "qa_pairs"
+tools = ["get_context"]
+
+[[routes]]
+name = "CONCEPT"
+label = "개념·이론"
+description = "정의, 원리, 비교, 공식, 비유로 개념을 설명하는 말"
+handler = "concept_note"
+tools = ["get_context", "search_transcript"]

@@ -15,3 +15,5 @@ result/
 .venv/
 __pycache__/
 .pytest_cache/
+web/dist/
+web/node_modules/

@@ -58,3 +58,24 @@ flowchart TB
 | 묶음 | 모델 | 걸린 시간 | 토큰 | 합칠 때 고친 것 |
 | --- | --- | --- | --- | --- |
 | (개발하며 채움) | | | | |
+
+## 6. 약속한 함수
+데이터 모양은 `models.py`, 묶음 사이의 모양은 `ports.py`, 서버와 화면은 [서버와 화면의 약속](11-api.md)에 있다.
+
+| 묶음 | 함수 | 하는 일 |
+| --- | --- | --- |
+| 가 | `transcript.parse_transcript(text) -> list[Cue]` | 두 가지 붙여넣기 모양을 읽는다. 잘못되면 `TranscriptError`(메시지는 화면에 보일 말) |
+| 가 | `transcript.parse_video_id(url) -> str` | 유튜브 주소에서 11자 번호. 잘못되면 `VideoUrlError` |
+| 가 | `segment.split_segments(cues) -> list[Segment]` | 말끝에서 자르기 |
+| 가 | `config.load_config(path, handlers, tools) -> AppConfig` | 등록되지 않은 처리기·도구 이름이면 `ConfigError` |
+| 가 | `graph.run_pipeline(segments, *, config, router, recheck, handlers, make_context, emit, route_only=False)` | 분류, 넘기기, 묶기, 정리. 사건을 `emit`으로 보낸다 |
+| 가 | `graph.handle_group(group, *, config, handlers, make_context) -> Result` | 사람이 고른 묶음 하나를 정리 |
+| 나 | `routers.make_router(name, *, config, manual, llm=None, use_manual=True) -> Router` | `rule` · `claude_cli` · `decisions` |
+| 나 | `routers.make_rechecker(llm, *, config, manual) -> Rechecker` | 앞뒤를 보고 한 번 더 읽기 |
+| 나 | `routers.manual.load_manual(path) -> Manual` | 매뉴얼의 판과 규칙. 지시문을 여기서 만든다 |
+| 나 | `llm.make_llm(provider, model=None) -> LLMClient` | `claude_cli` · `openai` · `google` |
+| 다 | `handlers.HANDLERS: dict[str, Handler]` | `checklist` · `qa_pairs` · `concept_note` |
+| 다 | `tools.TOOLS: dict[str, Tool]` | `resolve_date` · `get_context` · `search_transcript` |
+| 마 | `runlog.RunLog(path)`: `append(event)`, `read(after) -> (list, next)` | JSONL 쓰기와 읽기. 여러 스레드에서 안전 |
+| 마 | `report.run_html(events) -> str`, `report.eval_html(rows, summary, previous=None) -> str` | 한 파일로 열리는 HTML |
+| 마 | `metrics.classification(rows, labels)`, `metrics.handoff(rows)`, `metrics.threshold_table(rows, thresholds)` | 정확도, macro F1, 혼동 행렬, 넘긴 비율 |

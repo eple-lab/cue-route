@@ -1,0 +1,31 @@
+[project]
+name = "cue-route"
+version = "0.1.0"
+description = "영상 강의 대본을 성격별로 나눠 다르게 정리하는 라우팅 에이전트"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi",
+    "google-genai",
+    "langgraph",
+    "openai",
+    "pydantic",
+    "python-dotenv",
+    "uvicorn",
+]
+
+[project.scripts]
+cue-route = "cue_route.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/cue_route"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[dependency-groups]
+dev = ["httpx", "pytest"]
