@@ -23,7 +23,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 
 from dotenv import load_dotenv
-from evaluate import load
+from evaluate import OPENED, load
 from pydantic import TypeAdapter
 
 from cue_route.cli import ROOT
@@ -96,6 +96,7 @@ def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser()
     parser.add_argument("--check-judge", action="store_true", help="채점기를 답을 아는 12건으로 시험한다")
+    parser.add_argument("--split", choices=("dev", "holdout"), default="dev", help="holdout은 evaluate.py로 연 뒤 한 번만")
     parser.add_argument("--judge", default="openai:gpt-6.2-sol", help="채점 모델. 제공자:모델")
     args = parser.parse_args()
     load_dotenv(ROOT / ".env")
@@ -110,7 +111,13 @@ def main() -> int:
     else:
         config = load_config(ROOT / "config/routes.toml", HANDLERS, TOOLS)
         maker = make_llm(os.environ.get("LLM_PROVIDER") or "claude_cli", os.environ.get("LLM_MODEL") or None)
-        golds = [r for r in load("dev") if r["action"] == "HANDLE"]
+        if args.split == "holdout":
+            opened = json.loads(OPENED.read_text(encoding="utf-8")) if OPENED.exists() else None
+            if opened is None or "graded" in opened:
+                print("holdout은 evaluate.py로 먼저 열고, 한 번만 채점할 수 있어요")
+                return 2
+            OPENED.write_text(json.dumps(opened | {"graded": time.strftime("%Y-%m-%d %H:%M")}, ensure_ascii=False) + "\n", encoding="utf-8")
+        golds = [r for r in load(args.split) if r["action"] == "HANDLE"]
         with ThreadPoolExecutor(4) as pool:
             rows = list(pool.map(lambda r: handle_and_grade(r, config, maker, judge_llm), golds))
         passed = Counter(r["route"] for r in rows if r["passed"])
@@ -118,7 +125,7 @@ def main() -> int:
         summary = {"judge": args.judge, "maker": f"{maker.provider}:{maker.model}", "answered_model": getattr(maker, "answered_model", None),
                    "passed": sum(passed.values()), "total": len(rows), "by_route": {k: [passed[k], n] for k, n in Counter(r["route"] for r in rows).items()},
                    "failed_criteria": dict(failed), "errors": sum("error" in r for r in rows), "tool_calls": sum(len(r.get("tool_calls", [])) for r in rows)}
-        name, title = "grade-dev", "정리 결과 채점 (조정용)"
+        name, title = f"grade-{args.split}", f"정리 결과 채점 ({'조정용' if args.split == 'dev' else 'holdout'})"
         lines = [f"{len(rows)}건 중 {summary['passed']}건 통과. 정리: {summary['maker']}, 채점: {args.judge}", " · ".join(f"{LABEL[k]} {a}/{b}" for k, (a, b) in summary["by_route"].items())]
     out = ROOT / "result/eval" / f"{time.strftime('%Y%m%d-%H%M%S')}-{name}"
     out.mkdir(parents=True)

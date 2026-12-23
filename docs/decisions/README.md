@@ -13,7 +13,7 @@
 | [0006](0006-transcript-paste.md) | MVP 입력은 대본 붙여넣기 | 확정 |
 | [0007](0007-player-sync.md) | 유튜브 화면과 대본을 맞춰 보여 준다 | 확정 |
 | [0008](0008-local-model.md) | 로컬 모델은 Claude CLI의 Sonnet | 확정 |
-| [0009](0009-router-candidates.md) | 라우터 후보와 고르는 방법 | 후보 확정, 최종 선택은 평가 뒤 |
+| [0009](0009-router-candidates.md) | 라우터 후보와 고르는 방법 | 후보 확정. 최종 선택은 [0023](0023-router-and-goals.md) |
 | [0010](0010-screen-stack.md) | 화면은 React, 서버는 FastAPI | 확정 |
 | [0011](0011-synthetic-data.md) | 공개 저장소에는 직접 만든 대본만 둔다 | 확정 |
 | [0012](0012-recheck-before-review.md) | 검토 대기 직전에 LLM이 한 번 더 읽는다 | 확정 |
@@ -27,6 +27,7 @@
 | [0020](0020-parallel-development.md) | 약속을 먼저 정하고 하위 에이전트로 병렬 개발한다 | 확정 |
 | [0021](0021-transcript-extractor.md) | 붙여넣기를 먼저 고치고 확장 프로그램은 유튜브부터 | 확정 |
 | [0022](0022-lecture-flow-words.md) | 강사가 수업을 진행하는 말은 할 일이 아니다 | 확정 |
+| [0023](0023-router-and-goals.md) | 기본 라우터는 Decisions, 목표는 그대로 확정 | 확정 |
 
 ## 관계
 ```mermaid
@@ -41,6 +42,7 @@ flowchart TB
     D6 --> D7["0007 영상 맞추기"]
     D6 --> D21["0021 대본 담기"]
     D6 --> D18["0018 말끝에서 자르기"]
+    D9 --> D23["0023 라우터와 목표"]
     D9 --> D17["0017 라우팅만 확인"]
     D4 --> D19["0019 분류 매뉴얼"]
     D19 --> D22["0022 진행하는 말"]

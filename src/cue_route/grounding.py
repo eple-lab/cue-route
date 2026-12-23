@@ -30,7 +30,9 @@ _DECIMAL_SAID = re.compile(  # 원문의 "영 점 오면", "영 점 오보다"�
     rf"(?<![가-힣])([영공일이삼사오육칠팔구십]+)\s*점\s*([영공일이삼사오육칠팔구]+)(?=면|보다|라|에|만|까지|부터|정도|하고)")
 _NEAR = re.compile(  # "일에 가까울수록", "백에 하나". 원문에서만 읽는다
     r"(?<![가-힣])([영공일](?=에\s*(?:가까|수렴))|[십백천만]+(?=에\s*(?:하나|둘|셋|한|두|세)))")
-_LIST_NUMBER = re.compile(r"(?m)^\s*\d{1,2}[.)]\s+")  # 결과의 목록 번호
+_LIST_NUMBER = re.compile(  # 결과의 목록 번호("2. ", "**2. 배깅**")와 이름 속 숫자("Seq2Seq")
+    r"(?m)^\s*(?:[*#■•-]+\s*)?\d{1,2}[.)]\s+|(?<=[A-Za-z])\d+(?=[A-Za-z])")
+_PERCENT = re.compile(rf"((?:\d[\d,.]*|[{_SINO}]+(?:\s*점\s*[{_SINO}]+)?)\s*(?:%|퍼센트|프로))")
 _WORD = re.compile(rf"(?<![가-힣])([{_SINO}]+|유|시)(\s*)(?={_UNIT})({_UNIT})")
 _NOT_NUMBERS = {"만일", "일일", "이일", "오일", "이월", "만점", "백분", "천장"}  # 붙여 쓰면 보통 낱말이다
 _SPLIT_SINO = re.compile(  # "삼만 오천"의 띄어쓰기
@@ -108,6 +110,11 @@ def _numbers(text: str, lenient: bool) -> list[tuple[float, str]]:
 def find_ungrounded_numbers(output_text: str, source_text: str) -> list[str]:
     """output_text의 숫자 가운데 source_text에 없는 것. 같은 값은 한 번만."""
     source = {value for value, _ in _numbers(source_text or "", lenient=True)}
+    # "60%"를 0.6으로, "0.47"을 47%로 적는 것은 같은 수다
+    percents = [m[1] for m in _PERCENT.finditer(source_text or "")]
+    source |= {round(value / 100, 6) for p in percents for value, _ in _numbers(p, lenient=True)}
+    shown_percents = {value for m in _PERCENT.finditer(output_text or "") for value, _ in _numbers(m[1], lenient=True)}
+    source |= {value for value in shown_percents if round(value / 100, 6) in {round(v, 6) for v in source}}
     output = _LIST_NUMBER.sub("", output_text or "")
     # "제곱"이라고 말한 것을 식으로 적은 "^2"는 새 숫자가 아니다.
     for spoken, power in (("세제곱", r"\^\s*3"), ("제곱", r"\^\s*2")):
