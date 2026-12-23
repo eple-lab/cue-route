@@ -4,6 +4,7 @@
  * 하는 일
  * 1. 주소와 대본의 모양을 검사하고 안내한다.
  * 2. 한 번만 보낸다. 오류는 서버가 준 말을 그대로 보인다.
+ * 3. 예시를 넣은 뒤 주소나 대본을 바꾸면 예시의 제목과 올린 날은 비운다.
  *
  * 근거: docs/mockups/lecture-v1.html · D-0006
  *
@@ -24,11 +25,25 @@ export function StartForm({ onStarted }: { onStarted: (runId: string) => void })
   const [sending, setSending] = useState(false)
   const [failure, setFailure] = useState<string | null>(null)
   const busy = useRef(false)
+  // 예시에서 온 뒤 손대지 않은 칸
+  const fromDemo = useRef({ title: false, date: false })
   const check = checkStart(url, text, date)
 
   const edit = (set: (v: string) => void) => (e: { target: { value: string } }) => {
     set(e.target.value)
     setFailure(null)
+  }
+
+  // 주소나 대본이 바뀌면 다른 강의다. 예시의 제목과 날짜를 남기지 않는다
+  const editSource = (set: (v: string) => void) => (e: { target: { value: string } }) => {
+    edit(set)(e)
+    if (fromDemo.current.title) setTitle('')
+    if (fromDemo.current.date) setDate('')
+    fromDemo.current = { title: false, date: false }
+  }
+  const editOwn = (name: 'title' | 'date', set: (v: string) => void) => (e: { target: { value: string } }) => {
+    edit(set)(e)
+    fromDemo.current[name] = false
   }
 
   const fill = async () => {
@@ -38,6 +53,7 @@ export function StartForm({ onStarted }: { onStarted: (runId: string) => void })
       setDate(d.uploaded_on ?? '')
       setText(d.transcript ?? '')
       setTitle(d.title ?? '')
+      fromDemo.current = { title: true, date: true }
       setFailure(null)
     } catch (e) {
       setFailure(failText(e))
@@ -71,17 +87,17 @@ export function StartForm({ onStarted }: { onStarted: (runId: string) => void })
         <h1>강의 대본을 넣으면 개념, 질문, 할 일로 나눠 정리해요</h1>
         <div className="two">
           <label><b>유튜브 주소</b>
-            <input type="text" value={url} onChange={edit(setUrl)} placeholder="https://www.youtube.com/watch?v=…" />
+            <input type="text" value={url} onChange={editSource(setUrl)} placeholder="https://www.youtube.com/watch?v=…" />
           </label>
           <label><b>영상 올린 날 <small>(선택)</small></b>
-            <input type="date" value={date} onChange={edit(setDate)} />
+            <input type="date" value={date} onChange={editOwn('date', setDate)} />
           </label>
         </div>
         <label><b>강의 제목 <small>(선택)</small></b>
-          <input type="text" value={title} onChange={edit(setTitle)} maxLength={200} placeholder="예: 데이터 분석 기획 1강" />
+          <input type="text" value={title} onChange={editOwn('title', setTitle)} maxLength={200} placeholder="예: 데이터 분석 기획 1강" />
         </label>
         <label><b>대본</b>
-          <textarea value={text} onChange={edit(setText)} placeholder={'0:03\n자 안녕하세요 오늘은…\n0:09\n…'} />
+          <textarea value={text} onChange={editSource(setText)} placeholder={'0:03\n자 안녕하세요 오늘은…\n0:09\n…'} />
           <small>유튜브 영상 설명에서 ‘스크립트 표시’를 누르고, 나온 글을 시간까지 모두 복사해 붙여넣으세요.</small>
         </label>
         <div className="foot">

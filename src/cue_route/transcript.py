@@ -9,6 +9,7 @@
 
 이력
 2026-12-23  eple-lab (Claude)  처음 작성
+2026-12-23  eple-lab (Claude)  유튜브에서 복사하면 시각에 붙어 나오는 읽기용 글을 떼어 냄
 """
 from __future__ import annotations
 
@@ -18,6 +19,7 @@ from urllib.parse import parse_qs, urlsplit
 from cue_route.models import Cue
 
 STAMP = re.compile(r"^\s*((?:[0-9]{1,2}:)?[0-9]{1,2}:[0-5][0-9])(?:\s+(.*))?$")
+GLUED = re.compile(r"^\s*((?:[0-9]{1,2}:)?[0-9]{1,2}:[0-5][0-9])(.+)$")
 SPOKEN = re.compile(
     r"(?:([0-9]{1,2})\s*시간)?\s*(?:([0-9]{1,2})\s*분)?\s*(?:([0-9]{1,2})\s*초)?"
     r"|(?:([0-9]{1,2}) hours?,?)? ?(?:([0-9]{1,2}) minutes?,?)? ?(?:([0-9]{1,2}) seconds?)?")
@@ -48,6 +50,25 @@ def _spoken(line: str) -> int | None:
         return None
     hours, minutes, seconds = (int(found[i] or found[i + 3] or 0) for i in (1, 2, 3))
     return hours * 3600 + minutes * 60 + seconds
+
+
+def _labels(t: int) -> list[str]:
+    """그 시각에 유튜브가 붙이는 읽기용 글. 화면에는 안 보이지만 복사하면 시각과 본문 사이에 붙어 나온다."""
+    values = [(t // 3600, "hour", "시간"), (t % 3600 // 60, "minute", "분"), (t % 60, "second", "초")]
+    used = [v for v in values if v[0]] or values[-1:]
+    english = ", ".join(f"{n} {word}{'' if n == 1 else 's'}" for n, word, _ in used)
+    return [english, " ".join(f"{n}{word}" for n, _, word in used)]
+
+
+def _unglue(line: str) -> str:
+    """"0:066 seconds글"을 "0:06 글"로. 읽기용 글이 시각과 정확히 맞을 때만 떼어 본문의 숫자를 지킨다."""
+    found = GLUED.match(line)
+    if found:
+        rest = found[2].lstrip()
+        for label in _labels(_seconds(found[1])):
+            if rest.startswith(label):
+                return f"{found[1]} {rest[len(label):].strip()}"
+    return line
 
 
 def _rows(lines: list[str]) -> list[tuple[int, list[str]]]:
@@ -92,7 +113,7 @@ def parse_transcript(text: str) -> list[Cue]:
         raise TranscriptError("대본이 비어 있어요")
     if len(text) > MAX_INPUT:
         raise TranscriptError("대본이 너무 길어요. 20만 자까지 넣을 수 있어요")
-    rows = _rows(text.lstrip("\ufeff").splitlines())
+    rows = _rows([_unglue(line) for line in text.lstrip("\ufeff").splitlines()])
     if not rows:
         raise TranscriptError("대본이 비어 있어요")
     cues = [Cue(t=t, text=joined) for t, parts in rows if (joined := " ".join(p for p in parts if p))]

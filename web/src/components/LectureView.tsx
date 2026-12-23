@@ -15,10 +15,11 @@ import type { Source } from '../api/source'
 import { useYouTube } from '../player/useYouTube'
 import { gate, resultList, REVIEW, segmentAt, segmentCues, segmentRoutes, type RunState, type Started } from '../state/run'
 import { findTab, makeTabs, tint } from '../state/view'
-import { useSplit } from '../state/useSplit'
+import { useSplit, WIDTH } from '../state/useSplit'
 import { useRun } from '../state/useRun'
 import { ResultCard, type CardContext } from './Cards'
 import { Header, type Theme } from './Header'
+import { LeftPane } from './LeftPane'
 import { Player } from './Player'
 import { ResultTabs } from './ResultTabs'
 import { ReviewCard } from './ReviewCard'
@@ -73,7 +74,8 @@ function Lecture({ state, started, loadError, expired, pick, frozen, theme, fres
   const [pickError, setPickError] = useState<string | null>(null)
   const [threshold, setThreshold] = useState(started.threshold)
   const [t, setT] = useState(0)
-  const [left, setLeft] = useSplit()
+  const [width, setLeft] = useSplit(WIDTH)
+  const left = width ?? WIDTH.fallback
   const area = useRef<HTMLElement>(null)
   const player = useYouTube(lecture.video_id, setT)
   const seekPlayer = player.seek
@@ -169,12 +171,20 @@ function Lecture({ state, started, loadError, expired, pick, frozen, theme, fres
         </div>
       )}
       <main className="lecture" ref={area} style={{ '--l': `${left}fr`, '--r': `${100 - left}fr` } as CSSProperties}>
-        <section className="left" aria-label="영상과 대본">
-          <Player videoId={lecture.video_id} holder={player.holder} problem={player.problem} />
-          <RouteStrip segments={segments} places={places} tabs={tabs} length={length} t={t} current={current?.id} seek={seek} />
-          <Transcript segments={segments} cues={cues} places={places} tabs={tabs} t={t} seek={seek} />
-        </section>
-        <Splitter left={left} setLeft={setLeft} area={area} />
+        <LeftPane
+          video={
+            <>
+              <Player videoId={lecture.video_id} holder={player.holder} problem={player.problem} />
+              <RouteStrip segments={segments} places={places} tabs={tabs} length={length} t={t} current={current?.id} seek={seek} />
+            </>
+          }
+          script={<Transcript segments={segments} cues={cues} places={places} tabs={tabs} t={t} seek={seek} />}
+        />
+        <Splitter axis="x" label="영상과 정리의 폭" range={WIDTH} value={left} onChange={setLeft}
+          measure={() => {
+            const total = (area.current?.getBoundingClientRect().width ?? 0) - 14
+            return { total, size: (total * left) / 100, min: (total * WIDTH.min) / 100, max: (total * WIDTH.max) / 100 }
+          }} />
         <section className="right" aria-label="정리한 내용">
           {!routeOnly && (
             <ResultTabs tabs={tabs} selected={selected} counts={counts} select={setSelected}

@@ -83,3 +83,35 @@ def test_spoken_time_kept_when_different_or_not_next():
 def test_reverse_order_still_rejected(text):
     with pytest.raises(TranscriptError):
         parse_transcript(text)
+
+
+# 유튜브 대본 창에서 실제로 복사한 모양(2026-12-23 확인). 문장은 지은 것이다
+@pytest.mark.parametrize(("line", "t", "text"), [
+    ("0:066 seconds마지막 이야기를 할게요.", 6, "마지막 이야기를 할게요."),
+    ("0:1717 seconds많기 때문에", 17, "많기 때문에"),
+    ("0:011 second첫 줄", 1, "첫 줄"),
+    ("0:000 seconds시작", 0, "시작"),
+    ("1:001 minute정각이에요", 60, "정각이에요"),
+    ("1:041 minute, 4 seconds3단원에서 배운", 64, "3단원에서 배운"),
+    ("12:3012 minutes, 30 seconds2 곱하기 3", 750, "2 곱하기 3"),
+    ("1:02:031 hour, 2 minutes, 3 seconds한 시간이 넘었네요", 3723, "한 시간이 넘었네요"),
+    ("1:00:001 hour정각", 3600, "정각"),
+    ("0:066초마지막", 6, "마지막"),
+    ("1:041분 4초3단원", 64, "3단원"),
+    ("0:06 6 seconds 띄어 쓴 모양", 6, "띄어 쓴 모양"),
+    ("0:06 7 seconds 뒤에 끝나요", 6, "7 seconds 뒤에 끝나요"),  # 시각과 다르면 본문이다
+])
+def test_copied_from_youtube(line, t, text):
+    assert [(c.t, c.text) for c in parse_transcript(line)] == [(t, text)]
+
+
+def test_long_copied_transcript_keeps_every_line():
+    lines = []
+    for i in range(423):
+        t = i * 8
+        m, s = divmod(t, 60)
+        label = ", ".join(x for x in (f"{m} minute{'' if m == 1 else 's'}" if m else "", f"{s} second{'' if s == 1 else 's'}" if s or not m else "") if x)
+        lines.append(f"{m}:{s:02d}{label}{i}번째 줄입니다")
+    cues = parse_transcript("\n".join(lines))
+    assert [c.t for c in cues] == [i * 8 for i in range(423)]
+    assert [c.text for c in cues] == [f"{i}번째 줄입니다" for i in range(423)]

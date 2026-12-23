@@ -29,7 +29,7 @@ describe('App', () => {
     const fetchMock = vi.spyOn(globalThis, 'fetch')
     window.history.replaceState(null, '', '/?demo')
     render(<App />)
-    const grip = await screen.findByRole('separator')
+    const grip = await screen.findByRole('separator', { name: '영상과 정리의 폭' })
     const key = (k: string, times = 1) => act(() => { for (let i = 0; i < times; i++) fireEvent.keyDown(grip, { key: k }) })
     const now = () => grip.getAttribute('aria-valuenow')
     await key('Home')
