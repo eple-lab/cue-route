@@ -15,7 +15,9 @@ flowchart TB
     G -->|할 일·일정| T["체크리스트"]
     G -->|질의응답| Q["질문과 답"]
     G -->|개념·이론| N["개념 노트"]
-    G -->|애매함| R["검토 대기"]
+    G -->|애매함| X{"한 번 더 읽기"}
+    X -->|정해짐| G
+    X -->|그래도 모름| R["검토 대기"]
     G -->|수업 외| O["기록만"]
     R -->|사람이 범주 선택| G
     T --> S["화면"]
@@ -43,7 +45,7 @@ flowchart TB
 | Decision | `segment_id`, `route`, `confidence`, `joke`, `reason`, `router`, `config_version` |
 | Result | `segment_id`, `action`(HANDLE·REVIEW·OUT_OF_SCOPE), `output`, `evidence`(시각), `status` |
 
-MVP는 메모리와 JSON 파일로 충분하다. 저장이 필요해지면 SQLite를 쓴다.
+MVP는 `result/` 아래 파일로 충분하다. 폴더와 형식은 [D-0015](decisions/0015-run-logs.md). 여러 강의를 모아 찾아야 하면 SQLite를 쓴다.
 
 설정 예시(항목은 구현하며 확정):
 ```toml
@@ -55,6 +57,7 @@ name = "TASK"
 label = "할 일·일정"
 description = "듣는 사람이 해야 할 일, 날짜, 기한"
 handler = "checklist"   # 코드에 등록된 이름만
+tools = ["resolve_date"] # 코드에 등록된 이름만
 ```
 
 ## 4. 기술 층
@@ -76,6 +79,8 @@ src/cue_route/          읽기, 라우터, 넘기기, 처리기, 서버
 web/                    화면
 data/                   직접 만든 데모 대본과 평가셋
 scripts/evaluate.py     채점
+scripts/report.py       기록을 HTML로
+result/                 실제 대본, 실행·평가 기록 (커밋 안 함)
 tests/                  모델을 부르지 않는 테스트
 ```
 

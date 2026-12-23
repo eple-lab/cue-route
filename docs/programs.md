@@ -9,6 +9,6 @@
 | `poc/poc05_dynamic_graph.py` | 설정으로 그래프 만들기 | PoC | `uv run --no-project --with langgraph==1.3.5 python -I poc/poc05_dynamic_graph.py` |
 | `poc/poc05_routes.toml` | PoC-05 설정 예시 | PoC | |
 
-PoC-01과 02는 Claude 사용량을 쓴다. 03은 유튜브에 접속한다. 04와 05는 밖으로 보내는 것이 없다.
+PoC 결과는 [docs/poc](poc/README.md)에 있다. PoC-01과 02는 Claude 사용량을 쓴다. 03은 유튜브에 접속한다. 04와 05는 밖으로 보내는 것이 없다.
 
 로컬 서버: `uv run --no-project python -I -m http.server 8765 --bind 127.0.0.1`

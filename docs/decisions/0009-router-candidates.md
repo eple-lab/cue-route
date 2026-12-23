@@ -34,5 +34,5 @@
 출처(2026-12-23 확인): https://developers.openai.com/api/docs/guides/decisions , https://developers.openai.com/api/docs/pricing , https://typesafe.ai/pricing , https://docs.typesafe.ai/models
 
 ## 확인할 것
-- eple이 말한 키가 **OpenAI 키인지 OpenCode 키인지**. Decisions API는 OpenAI 키가 필요하다. OpenCode 키라면 이 라우터를 바로 쓸 수 없다.
+- 키는 `OPENAI_API_KEY`를 쓴다(eple 확정, 2026-12-23). 이 저장소에 `.env`가 없어 아직 불러 보지 못했다. 넣은 뒤 PoC-06을 돌린다.
 - 공식 문서에 Decisions의 한국어 지원과 확신도 계산식은 적혀 있지 않다. 평가셋으로 직접 확인한다.
