@@ -64,6 +64,7 @@ def main() -> int:
     parser.add_argument("--split", choices=("dev", "holdout", "v2"), default="dev")
     parser.add_argument("--no-manual", action="store_true", help="매뉴얼을 지시문에 넣지 않는다")
     parser.add_argument("--no-recheck", action="store_true", help="한 번 더 읽기를 끈다")
+    parser.add_argument("--router-model", default=None, help="claude_cli 라우터의 모델. 예: claude-haiku-5-5")
     parser.add_argument("--open-holdout", action="store_true")
     args = parser.parse_args()
     if args.split == "holdout" and (not args.open_holdout or OPENED.exists()):
@@ -71,9 +72,11 @@ def main() -> int:
         return 2
     load_dotenv(ROOT / ".env")
     os.environ.update(LANGSMITH_TRACING="false", LANGCHAIN_TRACING_V2="false")
+    if args.router_model:
+        os.environ["ROUTER_MODEL"] = args.router_model
     engine = build_engine(router=args.router, provider=os.environ.get("LLM_PROVIDER") or "claude_cli",
                           model=os.environ.get("LLM_MODEL") or None, route_only=args.no_recheck, use_manual=not args.no_manual)
-    name = "-".join([args.split, args.router, "bare" if args.no_manual else "manual", "once" if args.no_recheck else "recheck"])
+    name = "-".join([args.split, args.router, *([args.router_model] if args.router_model else []), "bare" if args.no_manual else "manual", "once" if args.no_recheck else "recheck"])
     golds = load(args.split)
     pairs = [to_item(g) for g in golds]
     if args.split == "holdout":

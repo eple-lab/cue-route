@@ -4,16 +4,15 @@
 
 ## 지금 상태
 - 서버, 라우터 3개, 한 번 더 읽기, 처리기 3개, 도구 3개, React 화면, 기록과 HTML 보고서가 있다.
-- 테스트: 파이썬 469개, 화면 109개, 확장 프로그램 14개. 모델을 부르지 않는다.
+- 테스트: 파이썬 473개, 화면 145개, 확장 프로그램 14개. 모델을 부르지 않는다.
 - 실제로 불러 본 것: Decisions(`gpt-6-luna`), Claude CLI(`claude-sonnet-5-6`), OpenAI(`gpt-6.2-sol`, 다시 읽기만). **Gemini는 키가 없어 불러 보지 못했다.**
 - 라우터 첫 비교는 [평가 기록](12-evaluation-log.md). 평가셋이 Sonnet에 유리해 아직 라우터를 정하지 않았다.
 - push는 하지 않았다.
 
 ## 다음 할 일
-1. eple이 확장 프로그램을 설치해 실제 유튜브에서 담아 본다. 줄 수와 올린 날이 맞는지 본다.
-2. 진행 말 규칙(Q-18) → 매뉴얼 판 2 → 1차 조정용으로 다시 재기.
-3. 라우터 고르기(Q-19), 목표 확정(Q-17) → holdout 한 번 → `REPORT.md` 4-5절.
-4. 비메오 조사.
+1. eple이 라우터(Q-19), 갈린 holdout 1건(Q-20), 목표(Q-17)를 정한다. 갈린 것은 `result/label-check-manual2/choose.html`에 있고 **작업 세션은 열지 않는다.**
+2. holdout을 한 번 연다 → `REPORT.md` 4-5절.
+3. 비메오 조사.
 
 ## 지킬 것
 - **`data/evalset/v1-holdout.jsonl`을 열지 않는다.** `scripts/evaluate.py --split holdout --open-holdout`은 한 번만 된다.

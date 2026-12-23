@@ -130,8 +130,8 @@ def check(rows: list[dict]) -> list[str]:
     return problems
 
 
-def label(rows: list[dict], manual_text: str) -> dict[str, dict]:
-    llm = make_llm("claude_cli", "claude-sonnet-5-6")
+def label(rows: list[dict], manual_text: str, provider: str = "claude_cli", model: str = "claude-sonnet-5-6") -> dict[str, dict]:
+    llm = make_llm(provider, model)
 
     def one(part: list[dict]) -> list[Label]:
         user = "\n\n".join(f'<piece id="{r["id"]}">\n{wrap_segment(r["prev"], role="before")}\n{wrap_segment(r["text"], role="target")}\n'
@@ -156,6 +156,24 @@ def page(rows: list[dict], labels: dict[str, dict]) -> str:
 <h1>갈린 라벨 고르기 ({len(rows)}건)</h1><p>큰 글이 판단할 조각이고, 위아래 작은 글은 앞뒤예요. 맞는 곳을 고르고 아래 글을 대화창에 붙여넣어 주세요. 고르기 어려우면 비워 두세요. 빼고 쓸게요.</p>{cards}
 <footer><button>복사</button><textarea readonly></textarea><span></span></footer>
 <script>const t=document.querySelector("textarea"),n=document.querySelector("footer span"),s=()=>{{const c=[...document.querySelectorAll("input:checked")];t.value=c.map(x=>x.name+"="+x.value).join(" ");n.textContent=c.length+" / {len(rows)}"}};document.onchange=s;s();document.querySelector("button").onclick=()=>{{t.select();document.execCommand("copy")}}</script></html>"""
+
+
+def recheck(manual) -> int:
+    """매뉴얼이 바뀐 뒤 모든 평가셋의 정답을 라우터 후보가 아닌 모델로 다시 확인한다. 갈린 것은 HTML로만 남긴다."""
+    folder = ROOT / "result" / f"label-check-manual{manual.version}"
+    folder.mkdir(parents=True, exist_ok=True)
+    sets = {n: [json.loads(x) for x in (ROOT / f"data/evalset/{n}.jsonl").read_text(encoding="utf-8").splitlines()] for n in ("v1-dev", "v1-holdout", "v2")}
+    rows = [r | {"route": r["route"] or "REVIEW", "kind": f"{n} {r.get('kind', '')}"} for n, part in sets.items() for r in part]
+    labels = label(rows, manual.text, "openai", "gpt-6.2-sol")
+    (folder / "labels.json").write_text(json.dumps(labels, ensure_ascii=False, indent=1), encoding="utf-8", newline="\n")
+    split = [r for r in rows if labels[r["id"]]["route"] != r["route"]]
+    text = page(split, labels).replace("쓴 쪽 (OpenAI)", "지금 정답").replace("라벨 붙인 쪽 (Claude)", "다시 확인한 쪽 (OpenAI, 매뉴얼 판 " + manual.version + ")")
+    (folder / "choose.html").write_text(text, encoding="utf-8", newline="\n")
+    for n, part in sets.items():
+        ids = [r["id"] for r in part if labels[r["id"]]["route"] != (r["route"] or "REVIEW")]
+        print(n, f"일치 {len(part) - len(ids)}/{len(part)}", ids if n != "v1-holdout" else "")
+    print((folder / "choose.html").relative_to(ROOT).as_posix())
+    return 0
 
 
 def freeze(choices: list[str]) -> int:
@@ -185,7 +203,7 @@ def freeze(choices: list[str]) -> int:
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser()
-    parser.add_argument("step", choices=("write", "label", "freeze"))
+    parser.add_argument("step", choices=("write", "label", "freeze", "recheck"))
     parser.add_argument("choices", nargs="*", help="freeze에서 고른 정답. 예: f001=CONCEPT")
     args = parser.parse_args()
     step = args.step
@@ -193,6 +211,8 @@ def main() -> int:
         return freeze(args.choices)
     load_dotenv(ROOT / ".env")
     manual = load_manual(ROOT / "docs/manual/transcript-manual.md")
+    if step == "recheck":
+        return recheck(manual)
     FOLDER.mkdir(parents=True, exist_ok=True)
     draft = FOLDER / "draft.jsonl"
     if step == "write":

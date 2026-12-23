@@ -8,7 +8,8 @@
 | `extension/` | 유튜브 대본을 한 번에 담는 크롬 확장 프로그램 | 시험 중 | [설치와 쓰는 법](../extension/README.md). 테스트: `node --test extension/test/*.test.mjs` |
 | `cue-route graph` | 지금 설정의 그래프를 Mermaid로 | 사용 중 | `uv run cue-route graph` |
 | `scripts/grade.py` | 정리 결과 채점, 채점기 시험 | 사용 중 | `uv run python scripts/grade.py` (`--check-judge`) |
-| `scripts/make_evalset2.py` | 2차 평가셋 쓰기와 라벨 | 사용 중 | `uv run python scripts/make_evalset2.py write`, `… label`, `… freeze f001=CONCEPT` |
+| `scripts/compare_routers.py` | 같은 강의로 라우터의 시간, 토큰, 비용, 결과 비교 | 사용 중 | `uv run python scripts/compare_routers.py <실행 번호>` |
+| `scripts/make_evalset2.py` | 2차 평가셋 쓰기와 라벨 | 사용 중 | `uv run python scripts/make_evalset2.py write`, `… label`, `… freeze f001=CONCEPT`, 매뉴얼을 고친 뒤 `… recheck` |
 | 테스트 | 모델을 부르지 않는 테스트 | 사용 중 | `uv run pytest`, `web` 폴더에서 `npm test` |
 | `poc/poc01_claude_cli_router.py` | 조각을 하나씩 분류 | PoC | `uv run --no-project python -I poc/poc01_claude_cli_router.py sonnet <결과.json>` |
 | `poc/poc02_claude_cli_batch.py` | 조각을 묶어 분류 | PoC | `uv run --no-project python poc/poc02_claude_cli_batch.py sonnet <결과.json>` |
