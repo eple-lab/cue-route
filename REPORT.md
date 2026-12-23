@@ -207,6 +207,8 @@ flowchart TB
 | "아 그거는 잠깐만 이게 왜 여기" | **사람에게** | 말이 끊겨서 무슨 뜻인지 알 수 없어요 |
 
 ## 6. 데모 화면
+[공개 데모](https://eple-lab.github.io/cue-route/)에서 직접 눌러 볼 수 있습니다. 직접 쓴 대본을 미리 정리해 둔 결과이고, AI를 부르지 않습니다.
+
 FastAPI 서버와 React 화면입니다. 처음에는 HTML로 시작하려 했지만, 챕터별 요약·퀴즈·점수 이력으로 화면이 늘어날 계획이라 React로 정했습니다([D-0010](docs/decisions/0010-screen-stack.md)).
 
 ![할 일 탭. 계산한 날짜와 범주, 확신도, 원문, 부른 도구가 보인다](docs/assets/app-tasks.png)
