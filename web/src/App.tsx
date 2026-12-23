@@ -2,7 +2,7 @@
  * 화면의 뿌리.
  *
  * 하는 일
- * 1. 주소의 해시로 첫 화면(#/)과 강의 화면(#/lectures/<run_id>)을 고른다.
+ * 1. 주소의 해시로 첫 화면(#/, 새 강의와 지난 강의)과 강의 화면(#/lectures/<run_id>)을 고른다.
  * 2. 밝은/어두운 테마를 기억한다.
  * 3. ?demo면 서버 없이 미리 만든 결과를 보인다.
  *
@@ -15,6 +15,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react'
 import { demoSource, serverSource } from './api/source'
 import { Header, type Theme } from './components/Header'
 import { LectureView } from './components/LectureView'
+import { RunList } from './components/RunList'
 import { StartForm } from './components/StartForm'
 import { load, save } from './state/storage'
 
@@ -49,7 +50,9 @@ export default function App() {
   return (
     <>
       <Header title="새 강의" theme={theme} />
-      <StartForm onStarted={(id) => { window.location.hash = `#/lectures/${id}` }} />
+      <StartForm onStarted={(id) => { window.location.hash = `#/lectures/${id}` }}>
+        <RunList />
+      </StartForm>
     </>
   )
 }

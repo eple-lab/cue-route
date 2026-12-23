@@ -12,14 +12,14 @@
  * 이력
  * 2026-12-23  eple-lab (Claude)  처음 작성
  */
-import { useRef, useState, type ClipboardEvent } from 'react'
+import { useRef, useState, type ClipboardEvent, type ReactNode } from 'react'
 import { ApiFailure, createRun, getDemo } from '../api/client'
 import { parseBundle, type Bundle } from '../state/bundle'
 import { checkStart } from '../state/checkStart'
 
 const failText = (e: unknown) => (e instanceof ApiFailure ? e.message : '보내지 못했어요')
 
-export function StartForm({ onStarted }: { onStarted: (runId: string) => void }) {
+export function StartForm({ onStarted, children }: { onStarted: (runId: string) => void; children?: ReactNode }) {
   const [url, setUrl] = useState('')
   const [title, setTitle] = useState('')
   const [date, setDate] = useState('')
@@ -137,6 +137,7 @@ export function StartForm({ onStarted }: { onStarted: (runId: string) => void })
         </div>
         <p className="hint">대본은 분류와 정리를 위해 AI 서비스로 보내져요. 비공개 강의나 개인정보가 든 대본은 넣지 마세요.</p>
       </form>
+      {children}
     </main>
   )
 }

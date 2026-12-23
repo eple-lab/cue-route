@@ -140,6 +140,10 @@ def create_app(engine: Engine, *, results: Path, demo: Path, web: Path | None = 
         except Busy:
             raise ApiError(409, "busy", "다른 강의를 정리하는 중이에요. 끝난 뒤 다시 시작해 주세요") from None
 
+    @app.get("/api/runs")
+    def recent() -> dict:
+        return {"runs": [r.model_dump(mode="json") for r in runs.recent()]}
+
     @app.get("/api/runs/{run_id}/events")
     def events(run_id: str, after: int = 0) -> dict:
         try:

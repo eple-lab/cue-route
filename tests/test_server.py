@@ -156,7 +156,7 @@ def test_instruction_like_text_is_flagged(tmp_path):
     assert [e["decision"]["flagged"] for e in events if e["type"] == "decision"] == [True, False]
 
 
-@pytest.mark.parametrize(("method", "path"), [("GET", "/api/nope"), ("GET", "/api/runs"), ("DELETE", "/api/meta")])
+@pytest.mark.parametrize(("method", "path"), [("GET", "/api/nope"), ("DELETE", "/api/meta")])
 def test_unknown_address_has_the_same_error_shape(tmp_path, method, path):
     body = make(tmp_path).request(method, path).json()
     assert set(body) == {"code", "message"}
@@ -192,6 +192,38 @@ def test_restart_reads_the_log(tmp_path):
     review = next(k for k, r in results(events).items() if r["action"] == "REVIEW")
     assert again.post(f"/api/runs/{run_id}/groups/{review}/route", json={"route": "OUT_OF_SCOPE"}).status_code == 202
     assert results(finish(again, run_id))[review]["action"] == "OUT_OF_SCOPE"
+
+
+def test_recent_runs(tmp_path):
+    client = make(tmp_path)
+    assert client.get("/api/runs").json() == {"runs": []}
+    run_id = begin(client, title="1강").json()["run_id"]
+    events = finish(client, run_id)
+    (tmp_path / "runs" / "not-a-run").mkdir()
+    (tmp_path / "runs" / "20200101-000000-dead").mkdir()  # 기록이 없는 폴더
+    broken = tmp_path / "runs" / "20200101-000000-beef"
+    broken.mkdir()
+    (broken / "events.jsonl").write_text("{", encoding="utf-8")
+    [found] = client.get("/api/runs").json()["runs"]
+    assert (found["run_id"], found["title"], found["status"], found["length"]) == (run_id, "1강", "done", 40)
+    assert found["counts"] == {"CONCEPT": 1, "REVIEW": 1, "OUT_OF_SCOPE": 1}
+    review = next(k for k, r in results(events).items() if r["action"] == "REVIEW")
+    client.post(f"/api/runs/{run_id}/groups/{review}/route", json={"route": "OUT_OF_SCOPE"})
+    finish(client, run_id)
+    assert client.get("/api/runs").json()["runs"][0]["counts"] == {"CONCEPT": 1, "OUT_OF_SCOPE": 2}
+    assert make(tmp_path).get("/api/runs").json()["runs"][0]["run_id"] == run_id
+
+
+def test_running_and_stopped_runs_in_the_list(tmp_path):
+    gate = threading.Event()
+    client = make(tmp_path, gate=gate)
+    run_id = begin(client).json()["run_id"]
+    assert client.get("/api/runs").json()["runs"][0]["status"] == "running"
+    gate.set()
+    finish(client, run_id)
+    path = tmp_path / "runs" / run_id / "events.jsonl"
+    path.write_text("".join(path.read_text(encoding="utf-8").splitlines(True)[:3]), encoding="utf-8")
+    assert make(tmp_path).get("/api/runs").json()["runs"][0]["status"] == "failed"
 
 
 def test_cut_off_run_is_marked(tmp_path):

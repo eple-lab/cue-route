@@ -7,6 +7,7 @@
 | --- | --- | --- |
 | `GET /api/meta` | | `Meta`: 라우터, 모델, 라우팅만 확인 여부, 범주, 기준값 |
 | `GET /api/demo` | | `Demo`: 직접 쓴 데모 대본, 주소, 올린 날 |
+| `GET /api/runs` | | `RunList`: 지난 강의를 새것부터 200개까지. 건수는 사람이 고른 뒤의 값 |
 | `POST /api/runs` | `RunRequest`: `video_url`, `transcript`, `uploaded_on`(없으면 `null`), `title` | 201 `{run_id}` |
 | `GET /api/runs/{run_id}/events?after=N` | N: 이미 받은 사건 수 | `EventPage`: `events`, `next`, `done` |
 | `POST /api/runs/{run_id}/groups/{group_id}/route` | `{route}`: 범주 이름 또는 `OUT_OF_SCOPE`. 검토 대기이거나 실패한 묶음만 | 202 `{}`. 결과는 사건으로 온다 |

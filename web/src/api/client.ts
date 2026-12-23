@@ -9,7 +9,7 @@
  * 이력
  * 2026-12-23  eple-lab (Claude)  처음 작성
  */
-import type { Demo, EventPage, RunRequest } from './types'
+import type { Demo, EventPage, Meta, RunList, RunRequest } from './types'
 
 export class ApiFailure extends Error {
   code: string
@@ -44,6 +44,8 @@ async function request<T>(url: string, body?: unknown): Promise<T> {
 const runPath = (runId: string) => `/api/runs/${encodeURIComponent(runId)}`
 
 export const getDemo = () => request<Demo>('/api/demo')
+export const getMeta = () => request<Meta>('/api/meta')
+export const getRuns = () => request<RunList>('/api/runs')
 export const createRun = (body: RunRequest) => request<{ run_id: string }>('/api/runs', body)
 export const getEvents = (runId: string, after: number) => request<EventPage>(`${runPath(runId)}/events?after=${after}`)
 export const pickRoute = (runId: string, groupId: string, route: string) =>

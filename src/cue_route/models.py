@@ -210,6 +210,24 @@ class RunFinished(Model):
     type: Literal["run_finished"] = "run_finished"
     seconds: float
     counts: dict[str, int]  # 범주 이름, REVIEW, OUT_OF_SCOPE마다 묶음 수
+    usage: dict[str, dict[str, float]] = {}  # 단계(분류, 다시 읽기, 정리)마다 호출 수와 토큰
+
+
+class RunSummary(Model):
+    """지난 강의 목록의 한 줄."""
+
+    run_id: str
+    title: str
+    video_id: str
+    uploaded_on: date | None
+    started_at: str
+    status: Literal["running", "done", "failed"]
+    route_only: bool
+    router: str
+    length: int  # 마지막 대본 줄의 초
+    segments: int
+    counts: dict[str, int]
+    seconds: float | None
 
 
 class RunFailed(Model):

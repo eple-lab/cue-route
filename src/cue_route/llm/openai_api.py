@@ -16,6 +16,7 @@ from typing import Any
 
 from cue_route.llm.base import API_TIMEOUT, api_error, guarded, retry_once
 from cue_route.ports import LLMAuthError, LLMError, T
+from cue_route.usage import Usage, from_openai
 
 
 class OpenAIClient:
@@ -24,6 +25,7 @@ class OpenAIClient:
     def __init__(self, model: str, client: Any = None) -> None:
         self.model = model
         self.answered_model: str | None = None
+        self.usage = Usage()
         if client is None:
             key = os.environ.get("OPENAI_API_KEY")
             if not key:
@@ -46,6 +48,7 @@ class OpenAIClient:
         except Exception as e:  # SDK 오류 종류가 많아 한곳에서 감싼다
             raise api_error(e, "OpenAI API", "OPENAI_API_KEY") from None
         self.answered_model = getattr(response, "model", None) or self.answered_model
+        self.usage.add(**from_openai(getattr(response, "usage", None)))
         parsed = getattr(response, "output_parsed", None)
         if parsed is not None:
             return parsed

@@ -21,6 +21,7 @@ from cue_route.models import OUT_OF_SCOPE, AppConfig, Decision, RouterItem
 from cue_route.ports import LLMAuthError
 from cue_route.prompts import GUARD, item_block
 from cue_route.routers.manual import Manual, instructions
+from cue_route.usage import Usage, from_openai
 
 MODEL = "gpt-6-luna"  # Decisions API가 받는 모델
 WORKERS = 6
@@ -40,6 +41,7 @@ class DecisionsRouter:
 
             client = OpenAI(api_key=key, timeout=API_TIMEOUT, max_retries=1)
         self._client = client
+        self.usage = Usage()
         choices = [{"value": r.name, "description": f"{r.label}: {r.description}"} for r in config.routes]
         choices.append({"value": OUT_OF_SCOPE, "description": "범위 밖: 위 범주 어디에도 들지 않는 말"})
         self._values = {c["value"] for c in choices}
@@ -59,6 +61,7 @@ class DecisionsRouter:
         try:
             r = self._client.decisions.create(model=MODEL, input=item_block(item), questions=self._questions)
             base["model"] = getattr(r, "model", None) or MODEL
+            self.usage.add(**from_openai(getattr(r, "usage", None)))
             if any(a.type == "refusal" for a in r.answers):
                 return Decision(**base, refused=True, reason="모델이 답을 거절함")
             answers = {a.name: a for a in r.answers}

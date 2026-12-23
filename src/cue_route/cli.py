@@ -36,19 +36,22 @@ ROUTERS = ("decisions", "claude_cli", "rule")
 
 
 def router_llm(provider: str, model: str | None) -> LLMClient:
-    """claude_cli 라우터가 쓰는 모델. 정리하는 제공자가 달라도 분류는 Claude로 한다."""
-    return make_llm("claude_cli", model if provider == "claude_cli" else None)
+    """claude_cli 라우터가 쓰는 모델. ROUTER_MODEL이 먼저다. 분류는 정리보다 싸고 빠른 모델로 할 수 있다."""
+    return make_llm("claude_cli", os.environ.get("ROUTER_MODEL") or (model if provider == "claude_cli" else None))
 
 
 def build_engine(*, router: str, provider: str, model: str | None, route_only: bool, use_manual: bool = True) -> Engine:
     config = load_config(ROOT / "config/routes.toml", HANDLERS, TOOLS)
     manual = load_manual(ROOT / "docs/manual/transcript-manual.md")
     llm = None if route_only else make_llm(provider, model)
+    checker = None if route_only else make_llm(provider, model)  # 사용량을 따로 세려고 정리하는 것과 나눈다
+    sorter = router_llm(provider, model) if router == "claude_cli" else None
+    chosen = make_router(router, config=config, manual=manual, use_manual=use_manual, llm=sorter)
+    meters = {"분류": sorter or chosen, "다시 읽기": checker, "정리": llm}
     return Engine(
         config=config, manual_version=manual.version, handlers=HANDLERS, llm=llm, route_only=route_only,
-        router=make_router(router, config=config, manual=manual, use_manual=use_manual,
-                           llm=router_llm(provider, model) if router == "claude_cli" else None),
-        recheck=make_rechecker(llm, config=config, manual=manual) if llm else None)
+        router=chosen, recheck=make_rechecker(checker, config=config, manual=manual) if checker else None,
+        meters={k: v.usage for k, v in meters.items() if hasattr(v, "usage")})
 
 
 def draw_graphs() -> str:

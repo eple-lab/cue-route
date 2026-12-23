@@ -23,6 +23,7 @@ from pydantic import BaseModel
 
 from cue_route.llm.base import AUTH_CODES, guarded, retry_once
 from cue_route.ports import LLMAuthError, LLMError, T
+from cue_route.usage import Usage
 
 TIMEOUT = 180
 MAX_COMMAND = 32_000  # 윈도우 명령줄 제한
@@ -43,6 +44,7 @@ class ClaudeCliClient:
                  timeout: int = TIMEOUT) -> None:
         self.model = model
         self.answered_model: str | None = None  # 문자열 하나를 바꿔 넣기만 해서 여러 스레드에서 안전하다
+        self.usage = Usage()
         self._exe = executable or _find_cli()
         self._run = runner
         self._timeout = timeout
@@ -79,6 +81,10 @@ class ClaudeCliClient:
         if data.get("is_error"):
             raise LLMError("claude CLI 오류")
         self._remember_model(data.get("modelUsage"))
+        used = data.get("usage") if isinstance(data.get("usage"), dict) else {}
+        self.usage.add(input=used.get("input_tokens"), cache_write=used.get("cache_creation_input_tokens"),
+                       cache_read=used.get("cache_read_input_tokens"), output=used.get("output_tokens"),
+                       cost_usd=data.get("total_cost_usd"))
         payload = data.get("structured_output")
         if payload is not None:
             return schema.model_validate(payload)

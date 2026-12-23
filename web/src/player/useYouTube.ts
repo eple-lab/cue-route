@@ -4,6 +4,7 @@
  * 하는 일
  * 1. API 스크립트를 한 번만 불러온다.
  * 2. 플레이어를 만들고 재생 시각을 0.25초마다 읽는다.
+ * 3. 재생 막대로 옮겨 시각이 뛴 것을 알린다.
  *
  * 근거: docs/poc/03-player-sync.md · D-0007
  *
@@ -11,6 +12,7 @@
  * 2026-12-23  eple-lab (Claude)  처음 작성
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { isJump } from '../state/scroll'
 
 interface YTPlayer {
   getCurrentTime(): number
@@ -67,9 +69,11 @@ const problemFor = (code: number): PlayerProblem =>
     : { title: ERRORS[code] ?? '영상을 재생하다가 문제가 생겼어요', detail: '대본 정리는 그대로 쓸 수 있어요.' }
 
 /** holder 안에 플레이어를 만든다. 안쪽 요소는 React가 아니라 유튜브가 바꾼다. */
-export function useYouTube(videoId: string, onTime: (seconds: number) => void) {
+export function useYouTube(videoId: string, onTime: (seconds: number, jumped: boolean) => void) {
   const holder = useRef<HTMLDivElement>(null)
   const player = useRef<YTPlayer | null>(null)
+  // 화면에서 누른 자리. 플레이어가 그리로 가는 것은 뛴 것으로 치지 않는다
+  const own = useRef<{ to: number; at: number } | null>(null)
   const [problem, setProblem] = useState<PlayerProblem | null>(isVideoId(videoId) ? null : BLOCKED)
 
   useEffect(() => {
@@ -82,7 +86,28 @@ export function useYouTube(videoId: string, onTime: (seconds: number) => void) {
       if (stopped) return
       const el = document.createElement('div')
       box.replaceChildren(el)
-      let last = 0
+      let last: number | null = null
+      let seen = 0
+      const read = () => {
+        const now = made?.getCurrentTime()
+        if (typeof now !== 'number') return
+        const elapsed = (Date.now() - seen) / 1000
+        seen = Date.now()
+        // 값이 바뀔 때만 알린다. 멈춘 동안 누른 줄이 덮이지 않는다.
+        if (now === last) return
+        const from = last
+        last = now
+        // 불러온 직후의 첫 값은 뛴 것이 아니다. 0초는 알리지 않는다
+        if (from === null) {
+          if (now !== 0) onTime(now, false)
+          return
+        }
+        const mine = own.current
+        const arrived = !!mine && Math.abs(now - mine.to) <= 3
+        const echo = arrived || (!!mine && Date.now() - mine.at < 1500)
+        if (arrived || !echo) own.current = null
+        onTime(now, !echo && isJump(from, now, elapsed))
+      }
       made = new api.Player(el, {
         videoId,
         width: '100%',
@@ -92,14 +117,7 @@ export function useYouTube(videoId: string, onTime: (seconds: number) => void) {
           onReady: () => {
             if (stopped) return
             player.current = made
-            timer = window.setInterval(() => {
-              const now = made?.getCurrentTime()
-              // 값이 바뀔 때만 알린다. 멈춘 동안 누른 줄이 덮이지 않는다.
-              if (typeof now === 'number' && now !== last) {
-                last = now
-                onTime(now)
-              }
-            }, 250)
+            timer = window.setInterval(read, 250)
           },
           onError: (e: { data: number }) => { if (!stopped) setProblem(problemFor(e.data)) },
         },
@@ -116,6 +134,9 @@ export function useYouTube(videoId: string, onTime: (seconds: number) => void) {
     }
   }, [videoId, onTime])
 
-  const seek = useCallback((seconds: number) => player.current?.seekTo(seconds, true), [])
+  const seek = useCallback((seconds: number) => {
+    own.current = { to: seconds, at: Date.now() }
+    player.current?.seekTo(seconds, true)
+  }, [])
   return { holder, problem, seek }
 }

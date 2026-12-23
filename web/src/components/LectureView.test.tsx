@@ -94,7 +94,7 @@ describe('카드', () => {
     expect(screen.getByText('대본에 답이 없어요')).toBeTruthy()
   })
 
-  it('정리하는 중에는 진행과 끝난 카드를 보이고, 실패하면 말과 새 강의 단추를 보인다', async () => {
+  it('정리하는 중에는 진행과 끝난 카드를 보이고, 실패하면 말과 강의 목록 단추를 보인다', async () => {
     const { log, source } = fake([started(), result({ status: 'failed' })])
     source.events = async (_id, after) => ({ events: log.slice(after), next: log.length, done: false })
     show(source)
@@ -102,7 +102,7 @@ describe('카드', () => {
     expect(screen.getByText('다음 조각을 정리하고 있어요…')).toBeTruthy()
     log.push({ type: 'run_failed', message: '모델에 연결하지 못했어요' })
     expect((await screen.findByRole('alert')).textContent).toContain('모델에 연결하지 못했어요')
-    expect(screen.getAllByRole('button', { name: '새 강의' }).length).toBeGreaterThan(0)
+    expect(screen.getAllByRole('button', { name: '강의 목록' }).length).toBeGreaterThan(0)
   })
 
   it('범주가 하나 늘어도 탭과 고르기 단추가 나온다', async () => {
@@ -173,7 +173,7 @@ describe('그 밖의 화면', () => {
     show(demoSource)
     await screen.findByText('데이터 분석 기획 1강')
     expect(screen.getByText(/미리 만들어 둔 결과예요/)).toBeTruthy()
-    expect((screen.getByRole('button', { name: '새 강의' }) as HTMLButtonElement).disabled).toBe(true)
+    expect((screen.getByRole('button', { name: '강의 목록' }) as HTMLButtonElement).disabled).toBe(true)
     fireEvent.click(tab(/검토 대기/))
     for (const b of screen.getAllByRole('button', { name: '질의응답' })) expect((b as HTMLButtonElement).disabled).toBe(true)
   })

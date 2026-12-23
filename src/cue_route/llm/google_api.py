@@ -16,6 +16,7 @@ from typing import Any
 
 from cue_route.llm.base import API_TIMEOUT, api_error, guarded, retry_once
 from cue_route.ports import LLMAuthError, T
+from cue_route.usage import Usage
 
 
 class GoogleClient:
@@ -24,6 +25,7 @@ class GoogleClient:
     def __init__(self, model: str, client: Any = None) -> None:
         self.model = model
         self.answered_model: str | None = None
+        self.usage = Usage()
         if client is None:
             key = os.environ.get("GEMINI_API_KEY")
             if not key:
@@ -44,6 +46,7 @@ class GoogleClient:
         except Exception as e:  # SDK 오류 종류가 많아 한곳에서 감싼다
             raise api_error(e, "Gemini API", "GEMINI_API_KEY") from None
         self.answered_model = getattr(answer, "model", None) or self.answered_model
+        self.usage.add()  # 토큰 항목의 이름을 확인하지 못해 호출 수만 센다
         text = getattr(answer, "output_text", None) or ""
         if not text.strip():
             raise ValueError("답이 비었어요")

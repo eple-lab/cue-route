@@ -42,7 +42,7 @@ export type RunEvent =
   | { type: "decision"; decision: Decision }
   | { type: "outcome"; outcome: Outcome }
   | { type: "result"; result: Result }
-  | { type: "run_finished"; seconds: number; counts: Record<string, number> }
+  | { type: "run_finished"; seconds: number; counts: Record<string, number>; usage?: Record<string, Record<string, number>> }
   | { type: "run_failed"; message: string };
 
 export interface EventPage { events: RunEvent[]; next: number; done: boolean }
@@ -50,3 +50,11 @@ export interface Meta { router: string; provider: string; model: string; route_o
 export interface Demo { video_url: string; title: string; uploaded_on: string; transcript: string }
 export interface RunRequest { video_url: string; title: string; uploaded_on: string | null; transcript: string }
 export interface ApiError { code: string; message: string }
+
+/** 지난 강의 한 줄. 새것부터 온다 */
+export interface RunSummary {
+  run_id: string; title: string; video_id: string; uploaded_on: string | null; started_at: string;
+  status: "running" | "done" | "failed"; route_only: boolean; router: string; length: number; segments: number;
+  counts: Record<string, number>; seconds: number | null;
+}
+export interface RunList { runs: RunSummary[] }

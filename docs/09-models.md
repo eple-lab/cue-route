@@ -6,7 +6,7 @@
 | 값 | 쓰는 것 | 키 | MVP |
 | --- | --- | --- | --- |
 | `decisions` | OpenAI `gpt-6-luna` (Decisions API가 받는 유일한 모델) | `OPENAI_API_KEY` | ● |
-| `claude_cli` | `LLM_MODEL`과 같은 모델 | 없음 | ● |
+| `claude_cli` | `ROUTER_MODEL`. 비우면 `LLM_MODEL`과 같은 모델 | 없음 | ● |
 | `rule` | 키워드 규칙. 모델을 부르지 않는다 | 없음 | ● |
 
 ## 2. 정리하는 모델 (`LLM_PROVIDER`, `LLM_MODEL`)

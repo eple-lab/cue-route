@@ -4,6 +4,7 @@
  * 하는 일
  * 1. 사건을 받아 영상, 띠, 대본, 정리 카드를 그린다.
  * 2. 검토 대기 고르기와 라우팅만 확인 화면을 다룬다.
+ * 3. 누른 시각이나 바꾼 탭에 맞는 카드로 목록을 옮긴다.
  *
  * 근거: docs/mockups/lecture-v1.html · D-0017
  *
@@ -27,6 +28,7 @@ import { RouteOnlyTable } from './RouteOnlyTable'
 import { RouteStrip } from './RouteStrip'
 import { Splitter } from './Splitter'
 import { Transcript } from './Transcript'
+import { useCardScroll } from './useCardScroll'
 
 interface Props { source: Source; runId: string; theme: Theme; onNew: () => void; pollMs?: number }
 
@@ -34,7 +36,7 @@ export function LectureView({ source, runId, theme, onNew, pollMs }: Props) {
   const { state, loadError, expired, pick } = useRun(source, runId, pollMs)
   const fresh = (
     <button type="button" className="btn" onClick={onNew} disabled={source.frozen}
-      title={source.frozen ? '미리 만들어 둔 결과예요' : undefined}>새 강의</button>
+      title={source.frozen ? '미리 만들어 둔 결과예요' : undefined}>강의 목록</button>
   )
 
   if (!state.started) {
@@ -77,13 +79,6 @@ function Lecture({ state, started, loadError, expired, pick, frozen, theme, fres
   const [width, setLeft] = useSplit(WIDTH)
   const left = width ?? WIDTH.fallback
   const area = useRef<HTMLElement>(null)
-  const player = useYouTube(lecture.video_id, setT)
-  const seekPlayer = player.seek
-  const seek = useCallback((to: number) => {
-    setT(to)
-    seekPlayer(to)
-  }, [seekPlayer])
-
   const routeOnly = started.route_only
   const results = resultList(state)
   const current = segmentAt(segments, t)
@@ -95,7 +90,6 @@ function Lecture({ state, started, loadError, expired, pick, frozen, theme, fres
       regated[d.segment_id] = gate(d, started.routes, { ...started, threshold })
   }
   const places = routeOnly ? regated : segmentRoutes(state)
-  const ctx: CardContext = { runId: started.run_id, tabs, cues, decisions: state.decisions, seek }
 
   // 결과를 탭별로 나눈다. 고른 범주를 기다리는 묶음은 그 탭에 둔다.
   const tabOf = (r: (typeof results)[number]) =>
@@ -107,7 +101,33 @@ function Lecture({ state, started, loadError, expired, pick, frozen, theme, fres
     counts[tabOf(r)] = (counts[tabOf(r)] ?? 0) + (state.picking[r.group_id] ? 1 : items)
   }
   const shown = results.filter((r) => tabOf(r) === selected)
+  const ends = new Map(segments.map((s) => [s.id, s.end ?? Infinity]))
+  const { list, scrollCards } = useCardScroll(shown.map((r) => ({ start: r.start, end: ends.get(r.segment_ids.at(-1)!) ?? Infinity })))
+
+  // 사용자가 시각을 옮긴 적이 있는지
+  const moved = useRef(false)
+  const follow = useCallback((to: number) => {
+    moved.current = true
+    scrollCards({ t: to, tab: false })
+  }, [scrollCards])
+  const onTime = useCallback((now: number, jumped: boolean) => {
+    setT(now)
+    if (jumped) follow(now)
+  }, [follow])
+  const player = useYouTube(lecture.video_id, onTime)
+  const seekPlayer = player.seek
+  const seek = useCallback((to: number) => {
+    setT(to)
+    seekPlayer(to)
+    follow(to)
+  }, [seekPlayer, follow])
+  const selectTab = (key: string) => {
+    if (key === selected) return
+    setSelected(key)
+    scrollCards({ t: !moved.current && t < 1 ? null : t, tab: true })
+  }
   const reviews = counts[REVIEW] ?? 0
+  const ctx: CardContext = { runId: started.run_id, tabs, cues, decisions: state.decisions, seek }
   const running = !state.finished && !state.failed
 
   const choose = async (groupId: string, route: string) => {
@@ -148,7 +168,7 @@ function Lecture({ state, started, loadError, expired, pick, frozen, theme, fres
     <>
       <Header title={lecture.title} note={frozen ? '예시 데이터' : undefined} state={status} theme={theme}>
         {!routeOnly && !running && reviews > 0 && selected !== REVIEW && (
-          <button type="button" className="btn main" onClick={() => setSelected(REVIEW)}>검토하기 →</button>
+          <button type="button" className="btn main" onClick={() => selectTab(REVIEW)}>검토하기 →</button>
         )}
         {fresh}
       </Header>
@@ -187,13 +207,13 @@ function Lecture({ state, started, loadError, expired, pick, frozen, theme, fres
           }} />
         <section className="right" aria-label="정리한 내용">
           {!routeOnly && (
-            <ResultTabs tabs={tabs} selected={selected} counts={counts} select={setSelected}
+            <ResultTabs tabs={tabs} selected={selected} counts={counts} select={selectTab}
               now={current ? places[current.id] ?? null : null} />
           )}
           {routeOnly ? (
             <div className="cards"><RouteOnlyTable segments={segments} places={regated} ctx={ctx} /></div>
           ) : (
-            <div className="cards" id="cards" role="tabpanel" aria-labelledby={`tab-${selected}`}>
+            <div className="cards" id="cards" ref={list} role="tabpanel" aria-labelledby={`tab-${selected}`}>
               {shown.map((r) => {
                 const now = !!current && r.segment_ids.includes(current.id)
                 if (state.picking[r.group_id]) {

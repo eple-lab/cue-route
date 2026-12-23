@@ -12,6 +12,7 @@
 """
 from __future__ import annotations
 
+import json
 import logging
 import re
 import secrets
@@ -20,18 +21,19 @@ import time
 from collections import Counter
 from collections.abc import Mapping
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, datetime
 from pathlib import Path
 
 from cue_route.graph import handle_group, run_pipeline
 from cue_route.models import (
     OUT_OF_SCOPE, REVIEW, AppConfig, Cue, DecisionMade, Group, Lecture, Result, ResultMade, RouteConfig, RunFailed, RunFinished,
-    RunStarted, Segment,
+    RunStarted, RunSummary, Segment,
 )
 from cue_route.ports import Handler, HandlerContext, LLMAuthError, LLMClient, Rechecker, Router
 from cue_route.report import run_html
 from cue_route.runlog import RunLog
+from cue_route.usage import Usage, spent
 
 log = logging.getLogger(__name__)
 RUN_ID = re.compile(r"\d{8}-\d{6}-[0-9a-f]{4}")
@@ -60,6 +62,7 @@ class Engine:
     llm: LLMClient | None = None
     recheck: Rechecker | None = None
     route_only: bool = False
+    meters: Mapping[str, Usage] = field(default_factory=dict)  # 단계마다 쓴 토큰
 
 
 class Runs:
@@ -69,6 +72,7 @@ class Runs:
         self._working: Counter[str] = Counter()  # 실행마다 아직 끝나지 않은 일의 수
         self._picking: set[tuple[str, str]] = set()
         self._active = False
+        self._summaries: dict[str, tuple[tuple[int, int], RunSummary]] = {}  # 파일이 그대로면 다시 읽지 않는다
         self._lock = threading.Lock()
         self._report_lock = threading.Lock()
         self._pool = ThreadPoolExecutor(4, thread_name_prefix="run")
@@ -99,6 +103,47 @@ class Runs:
             with self._lock:
                 self._active = False
             raise
+
+    def recent(self, limit: int = 200) -> list[RunSummary]:
+        """지난 실행을 새것부터. 읽을 수 없는 기록은 건너뛴다."""
+        names = sorted((p.name for p in self._folder.glob("*") if RUN_ID.fullmatch(p.name)), reverse=True)
+        found = []
+        for run_id in names[:limit]:
+            try:
+                found.append(self._summary(run_id))
+            except (OSError, ValueError, KeyError, IndexError, TypeError) as error:
+                log.warning("기록을 읽지 못함: %s", type(error).__name__)
+        return found
+
+    def _summary(self, run_id: str) -> RunSummary:
+        path = self._folder / run_id / "events.jsonl"
+        stat = path.stat()
+        mark = (stat.st_mtime_ns, stat.st_size)
+        with self._lock:
+            working = self._working[run_id] > 0
+            known = self._summaries.get(run_id)
+        if known and known[0] == mark and not working:
+            return known[1]
+        lines = path.read_text(encoding="utf-8").splitlines()
+        started = json.loads(lines[0])
+        results, ended = {}, None
+        for line in lines[1:]:
+            if '"type": "result"' in line or '"type":"result"' in line:
+                result = json.loads(line)["result"]
+                results[result["group_id"]] = result["route"] or result["action"]
+            elif '"type": "run_f' in line or '"type":"run_f' in line:
+                ended = json.loads(line)
+        done = ended is not None and ended["type"] == "run_finished"
+        lecture = started["lecture"]
+        summary = RunSummary(
+            run_id=run_id, title=lecture["title"], video_id=lecture["video_id"], uploaded_on=lecture["uploaded_on"],
+            started_at=datetime.strptime(run_id[:15], "%Y%m%d-%H%M%S").isoformat(),
+            status="done" if done else "running" if working and ended is None else "failed",
+            route_only=started["route_only"], router=started["router"], length=max((c["t"] for c in started["cues"]), default=0),
+            segments=len(started["segments"]), counts=dict(Counter(results.values())), seconds=ended["seconds"] if done else None)
+        with self._lock:
+            self._summaries[run_id] = (mark, summary)
+        return summary
 
     def events(self, run_id: str, after: int) -> tuple[list[dict], int, bool]:
         """after 뒤의 사건, 다음에 물을 번호, 더 올 것이 없는지."""
@@ -157,7 +202,7 @@ class Runs:
     def _run(self, run_id: str, uploaded_on: date | None, segments: list[Segment], events: RunLog) -> None:
         e, started, counts = self._engine, time.monotonic(), Counter()
 
-        broken = 0
+        broken, before = 0, {k: m.snapshot() for k, m in e.meters.items()}
 
         def emit(event) -> None:
             nonlocal broken
@@ -173,7 +218,8 @@ class Runs:
             if broken == len(segments):  # 모두 실패했는데 "정리 끝"으로 보이면 안 된다
                 events.append(RunFailed(message="대본을 분류하지 못했어요. 인터넷 연결과 모델 사용 한도를 확인해 주세요"))
                 return
-            events.append(RunFinished(seconds=round(time.monotonic() - started, 1), counts=dict(counts)))
+            events.append(RunFinished(seconds=round(time.monotonic() - started, 1), counts=dict(counts),
+                                      usage={k: spent(before[k], m.snapshot()) for k, m in e.meters.items()}))
         except LLMAuthError as error:
             log.warning("실행 실패: %s", type(error).__name__)
             events.append(RunFailed(message="모델에 연결하지 못했어요. .env의 키와 모델 이름을 확인해 주세요"))
